@@ -6,25 +6,21 @@
   }>()
 </script>
 
-<section class="relative z-20 -mt-20 px-4">
+<section class="relative z-20 -mt-16 md:-mt-20 px-4">
   <div class="max-w-6xl mx-auto">
-    <div
-      class="bg-white/90 border-2 border-aspada-gold backdrop-blur-xl rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.1)] overflow-hidden"
-    >
-      <div
-        class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-aspada-gold/20"
-      >
+    <div class="glass-surface rounded-3xl p-2 sm:p-3">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
         {#each stats as stat}
           <div
-            class="p-8 sm:p-12 flex flex-col items-center justify-center text-center group hover:bg-aspada-gold/5 transition-colors duration-500"
+            class="rounded-2xl bg-white/60 border border-aspada-steel/10 p-6 sm:p-8 flex flex-col items-center justify-center text-center group hover:bg-white/90 hover:border-aspada-gold/40 hover:-translate-y-0.5 transition-all duration-300"
           >
             <span
-              class="text-4xl sm:text-5xl font-black text-aspada-gold mb-2 tracking-tighter group-hover:scale-110 transition-transform duration-500"
+              class="text-3xl sm:text-5xl font-display font-black text-aspada-gold mb-2 tracking-tighter group-hover:scale-105 transition-transform duration-300"
             >
               {stat.summary}
             </span>
             <span
-              class="text-[10px] sm:text-xs font-black uppercase tracking-[0.3em] text-aspada-navy/60"
+              class="text-[10px] sm:text-xs font-bold uppercase tracking-[0.22em] text-aspada-navy/70"
             >
               {stat.title}
             </span>

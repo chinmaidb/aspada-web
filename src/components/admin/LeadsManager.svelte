@@ -3,32 +3,68 @@
   import toast from 'svelte-french-toast'
   import { fade, slide } from 'svelte/transition'
   import pb from '../../lib/pb'
-  import { Collections, type LeadsResponse, LeadsStatusOptions } from '../../types/pocketbase-types'
+  import {
+    Collections,
+    type LeadsResponse,
+    LeadsSourceOptions,
+    LeadsStatusOptions,
+  } from '../../types/pocketbase-types'
 
-  // State using Svelte 5 runes
-  let leads = $state<LeadsResponse[]>([])
-  let loading = $state(true)
+  let {
+    initialLeads = [],
+    token = '',
+    user = null,
+  } = $props<{
+    initialLeads?: LeadsResponse[]
+    token?: string
+    user?: any
+  }>()
+
+  if (token) {
+    pb.authStore.save(token, user)
+  }
+
+  let leads = $state<LeadsResponse[]>(initialLeads)
+  let loading = $state(initialLeads.length === 0)
   let searchTerm = $state('')
   let statusFilter = $state<string>('All')
   let selectedLeadId = $state<string | null>(null)
   let showStats = $state(true)
+  let showAddModal = $state(false)
+  let saving = $state(false)
+  let editedInterest = $state('')
 
-  // Derived state for filtering and stats
+  let newLead = $state({
+    fullName: '',
+    contactNo: '',
+    contactEmail: '',
+    source: LeadsSourceOptions.website,
+    status: LeadsStatusOptions.New,
+    preferredLocation: '',
+    interest: '',
+    budgetMin: undefined as number | undefined,
+    budgetMax: undefined as number | undefined,
+  })
+
   const filteredLeads = $derived(
     leads.filter((lead) => {
+      const q = searchTerm.trim().toLowerCase()
       const matchesSearch =
-        !searchTerm ||
-        lead.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        lead.contactNo?.includes(searchTerm) ||
-        lead.contactEmail?.toLowerCase().includes(searchTerm.toLowerCase())
+        !q ||
+        lead.fullName?.toLowerCase().includes(q) ||
+        lead.contactNo?.toLowerCase().includes(q) ||
+        lead.contactEmail?.toLowerCase().includes(q)
 
       const matchesStatus = statusFilter === 'All' || lead.status === statusFilter
-
       return matchesSearch && matchesStatus
     })
   )
 
   const selectedLead = $derived(leads.find((l) => l.id === selectedLeadId) || null)
+
+  $effect(() => {
+    editedInterest = selectedLead?.interest || ''
+  })
 
   const stats = $derived({
     total: leads.length,
@@ -40,7 +76,7 @@
   async function fetchLeads() {
     loading = true
     try {
-      const records = await pb.collection(Collections.Leads).getFullList({
+      const records = await pb.collection(Collections.Leads).getFullList<LeadsResponse>({
         sort: '-created',
       })
       leads = records
@@ -54,13 +90,74 @@
 
   async function updateLeadStatus(leadId: string, newStatus: LeadsStatusOptions) {
     try {
-      const record = await pb.collection(Collections.Leads).update(leadId, {
+      const record = await pb.collection(Collections.Leads).update<LeadsResponse>(leadId, {
         status: newStatus,
       })
-      leads = leads.map((l) => (l.id === leadId ? (record as LeadsResponse) : l))
+      leads = leads.map((l) => (l.id === leadId ? record : l))
       toast.success(`Lead marked as ${newStatus}`)
     } catch (error) {
+      console.error('Status update failed:', error)
       toast.error('Update failed')
+    }
+  }
+
+  async function saveLeadInterest() {
+    if (!selectedLead) return
+    saving = true
+    try {
+      const record = await pb
+        .collection(Collections.Leads)
+        .update<LeadsResponse>(selectedLead.id, {
+          interest: editedInterest,
+        })
+      leads = leads.map((l) => (l.id === selectedLead.id ? record : l))
+      toast.success('Lead notes saved')
+    } catch (error) {
+      console.error('Failed to save lead notes:', error)
+      toast.error('Failed to save notes')
+    } finally {
+      saving = false
+    }
+  }
+
+  async function createLead(e: SubmitEvent) {
+    e.preventDefault()
+    if (!newLead.fullName.trim()) {
+      toast.error('Please enter a full name')
+      return
+    }
+    saving = true
+    try {
+      const record = await pb.collection(Collections.Leads).create<LeadsResponse>({
+        ...newLead,
+        fullName: newLead.fullName.trim(),
+        contactEmail: newLead.contactEmail.trim(),
+        contactNo: newLead.contactNo.trim(),
+        preferredLocation: newLead.preferredLocation.trim(),
+        interest: newLead.interest.trim(),
+      })
+      if (!leads.some((l) => l.id === record.id)) {
+        leads = [record, ...leads]
+      }
+      selectedLeadId = record.id
+      showAddModal = false
+      newLead = {
+        fullName: '',
+        contactNo: '',
+        contactEmail: '',
+        source: LeadsSourceOptions.website,
+        status: LeadsStatusOptions.New,
+        preferredLocation: '',
+        interest: '',
+        budgetMin: undefined,
+        budgetMax: undefined,
+      }
+      toast.success('Lead added')
+    } catch (error) {
+      console.error('Create lead failed:', error)
+      toast.error('Failed to add lead')
+    } finally {
+      saving = false
     }
   }
 
@@ -72,82 +169,99 @@
       if (selectedLeadId === leadId) selectedLeadId = null
       toast.success('Lead deleted')
     } catch (error) {
+      console.error('Delete failed:', error)
       toast.error('Delete failed')
     }
   }
 
   onMount(() => {
-    fetchLeads()
+    if (initialLeads.length === 0) {
+      fetchLeads()
+    } else {
+      loading = false
+    }
 
-    // Real-time subscription
+    let active = true
     const unsubscribePromise = pb.collection(Collections.Leads).subscribe('*', (e) => {
+      if (!active) return
       if (e.action === 'create') {
-        leads = [e.record as LeadsResponse, ...leads]
+        const rec = e.record as LeadsResponse
+        if (!leads.some((l) => l.id === rec.id)) {
+          leads = [rec, ...leads]
+        }
       } else if (e.action === 'update') {
-        leads = leads.map((l) => (l.id === e.record.id ? (e.record as LeadsResponse) : l))
+        const rec = e.record as LeadsResponse
+        leads = leads.map((l) => (l.id === rec.id ? rec : l))
       } else if (e.action === 'delete') {
         leads = leads.filter((l) => l.id !== e.record.id)
+        if (selectedLeadId === e.record.id) selectedLeadId = null
       }
     })
 
     return () => {
-      unsubscribePromise.then((unsubscribe) => unsubscribe())
+      active = false
+      unsubscribePromise.then((unsubscribe) => unsubscribe()).catch(() => {})
     }
   })
 
   function getStatusColor(status: string) {
     switch (status) {
       case 'New':
-        return 'bg-blue-500'
+        return 'bg-aspada-steel text-aspada-cream'
       case 'Contacted':
-        return 'bg-purple-500'
+        return 'bg-purple-600 text-white'
       case 'Qualified':
-        return 'bg-emerald-500'
+        return 'bg-emerald-600 text-white'
       case 'Site Visit':
-        return 'bg-cyan-500'
+        return 'bg-cyan-600 text-white'
       case 'Negotiation':
-        return 'bg-amber-500'
+        return 'bg-aspada-gold text-aspada-navy'
       case 'Closed':
-        return 'bg-green-600'
+        return 'bg-green-700 text-white'
       case 'Lost':
-        return 'bg-rose-500'
+        return 'bg-rose-600 text-white'
       default:
-        return 'bg-slate-400'
+        return 'bg-aspada-navy/70 text-aspada-cream'
     }
   }
 
   const statusOptions = ['All', ...Object.values(LeadsStatusOptions)]
 </script>
 
-<div class="flex flex-col h-full gap-6 p-4 md:p-8 font-sans bg-slate-50/50">
-  <!-- Header & Stats -->
-  <header class="flex flex-col gap-6">
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-4">
-        <div>
-          <h1 class="text-4xl font-black text-aspada-navy tracking-tight">Leads Manager</h1>
-        </div>
+<div class="flex flex-col h-full gap-6 p-4 md:p-6 font-sans">
+  <!-- Header & Bento Stats -->
+  <header class="flex flex-col gap-5">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-[0.25em] text-aspada-steel">
+          CRM Pipeline
+        </span>
+        <h1 class="text-3xl md:text-4xl font-display font-extrabold text-aspada-navy tracking-tight">
+          Leads Manager
+        </h1>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2.5">
         <button
           onclick={fetchLeads}
-          class="p-4 rounded-2xl bg-white border border-slate-200 text-aspada-navy hover:border-aspada-gold transition-all shadow-sm group"
+          class="bento-card p-3.5 text-aspada-navy hover:border-aspada-gold/60 active:scale-95 group"
           title="Refresh Data"
+          aria-label="Refresh leads"
         >
           <span
             class="i-lucide-refresh-cw group-active:rotate-180 transition-transform duration-500"
           ></span>
         </button>
         <button
-          title="Stats"
+          title={showStats ? 'Hide Stats' : 'Show Stats'}
+          aria-label="Toggle stats"
           onclick={() => (showStats = !showStats)}
-          class="p-4 rounded-2xl bg-white border border-slate-200 text-aspada-navy hover:border-aspada-gold transition-all shadow-sm"
+          class="bento-card p-3.5 text-aspada-navy hover:border-aspada-gold/60 active:scale-95"
         >
-          <span class={showStats ? 'i-lucide-chart-bar-off' : 'i-lucide-chart-bar'}></span>
+          <span class={showStats ? 'i-lucide-eye-off' : 'i-lucide-bar-chart-2'}></span>
         </button>
         <button
-          onclick={() => toast.success('New Lead form coming soon!')}
-          class="flex items-center gap-2 px-6 py-4 bg-aspada-gold text-aspada-navy font-black uppercase tracking-widest text-xs rounded-2xl shadow-xl shadow-aspada-gold/20 hover:-translate-y-1 transition-all"
+          onclick={() => (showAddModal = true)}
+          class="flex items-center gap-2 px-5 py-3.5 bg-aspada-gold text-aspada-navy font-bold uppercase tracking-wider text-xs rounded-2xl shadow-lg hover:bg-aspada-navy hover:text-aspada-cream active:scale-95 transition-all"
         >
           <span class="i-lucide-user-plus"></span>
           Add New Lead
@@ -156,50 +270,52 @@
     </div>
 
     {#if showStats}
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4" transition:slide>
-        {#each [{ label: 'Total Leads', value: stats.total, color: 'from-aspada-navy to-aspada-steel' }, { label: 'New', value: stats.new, color: 'from-blue-500 to-blue-600' }, { label: 'Qualified', value: stats.qualified, color: 'from-emerald-500 to-emerald-600' }, { label: 'Closed', value: stats.closed, color: 'from-aspada-gold to-yellow-600' }] as stat}
-          <div
-            class="bg-gradient-to-br {stat.color} p-6 rounded-3xl text-white shadow-xl shadow-opacity-10 border border-white/10"
-          >
-            <p class="text-xs uppercase tracking-widest font-black opacity-60 mb-1">{stat.label}</p>
-            <p class="text-3xl font-black">{stat.value}</p>
+      <div class="bento-grid grid-cols-2 lg:grid-cols-4" transition:slide>
+        {#each [{ label: 'Total Leads', value: stats.total, accent: 'text-aspada-navy', bar: 'bg-aspada-navy' }, { label: 'New', value: stats.new, accent: 'text-aspada-steel', bar: 'bg-aspada-steel' }, { label: 'Qualified', value: stats.qualified, accent: 'text-emerald-700', bar: 'bg-emerald-600' }, { label: 'Closed', value: stats.closed, accent: 'text-aspada-gold', bar: 'bg-aspada-gold' }] as stat}
+          <div class="bento-card p-5 relative overflow-hidden">
+            <div class={`absolute top-0 left-0 right-0 h-1 ${stat.bar}`}></div>
+            <p class="text-[10px] uppercase tracking-[0.22em] font-bold text-aspada-navy/55 mb-1">
+              {stat.label}
+            </p>
+            <p class={`text-3xl font-display font-black ${stat.accent}`}>{stat.value}</p>
           </div>
         {/each}
       </div>
     {/if}
   </header>
 
-  <!-- Main Content Area -->
-  <div class="flex flex-1 gap-6 min-h-0">
-    <!-- Leads List Panel -->
+  <!-- Main Bento Workspace -->
+  <div class="bento-grid grid-cols-1 lg:grid-cols-12 flex-1 min-h-0">
+    <!-- Leads List Panel (hidden on mobile when a lead is selected) -->
     <div
-      class="w-full lg:w-2/5 flex flex-col gap-4 bg-white/60 backdrop-blur-xl border border-slate-200 rounded-[2.5rem] p-6 shadow-2xl shadow-slate-200/50"
+      class="glass-surface rounded-3xl p-5 flex-col gap-4 lg:col-span-5 min-h-[420px] {selectedLead
+        ? 'hidden lg:flex'
+        : 'flex'}"
     >
       <!-- Search & Filters -->
-      <div class="space-y-4">
+      <div class="space-y-3">
         <div class="relative group">
           <input
             type="text"
             bind:value={searchTerm}
             placeholder="Search by name, email or phone..."
-            class="w-full pl-12 pr-4 py-4 bg-white border border-slate-200 rounded-2xl outline-none transition-all
-                   focus:ring-4 focus:ring-aspada-gold/10 focus:border-aspada-gold/50 font-bold text-aspada-navy"
+            class="w-full pl-11 pr-4 py-3.5 rounded-2xl text-sm"
           />
           <span
-            class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl group-focus-within:text-aspada-gold transition-colors"
+            class="absolute left-4 top-1/2 -translate-y-1/2 text-aspada-steel/60 text-lg group-focus-within:text-aspada-gold transition-colors"
           >
             <span class="i-lucide-search"></span>
           </span>
         </div>
 
-        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
           {#each statusOptions as option}
             <button
               onclick={() => (statusFilter = option)}
-              class="px-4 py-2 rounded-xl whitespace-nowrap text-xs font-black uppercase tracking-tight transition-all
+              class="px-3.5 py-2 rounded-xl whitespace-nowrap text-[11px] font-bold uppercase tracking-wider transition-all
                      {statusFilter === option
-                ? 'bg-aspada-navy text-white shadow-lg'
-                : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}"
+                ? 'bg-aspada-navy text-aspada-cream shadow-md'
+                : 'bg-aspada-silver/40 text-aspada-navy/70 hover:bg-aspada-silver/70'}"
             >
               {option}
             </button>
@@ -208,58 +324,51 @@
       </div>
 
       <!-- Scrollable List -->
-      <div class="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+      <div class="flex-1 overflow-y-auto pr-1 custom-scrollbar">
         {#if loading}
-          <div class="flex flex-col items-center justify-center h-full gap-4 text-aspada-steel">
+          <div class="flex flex-col items-center justify-center h-48 gap-3 text-aspada-steel">
             <div
-              class="w-12 h-12 border-4 border-aspada-gold border-t-transparent rounded-full animate-spin"
+              class="w-10 h-10 border-4 border-aspada-gold border-t-transparent rounded-full animate-spin"
             ></div>
-            <p class="font-bold animate-pulse">Fetching leads...</p>
+            <p class="text-sm font-bold animate-pulse">Fetching leads...</p>
           </div>
         {:else if filteredLeads.length === 0}
-          <div class="flex flex-col items-center justify-center h-full gap-4 text-slate-400">
-            <span class="i-lucide-users text-6xl opacity-20"></span>
-            <p class="font-bold">No leads found</p>
+          <div class="flex flex-col items-center justify-center h-48 gap-3 text-aspada-navy/40">
+            <span class="i-lucide-users text-5xl opacity-30"></span>
+            <p class="font-bold text-sm">No leads found</p>
           </div>
         {:else}
-          <div class="space-y-3">
+          <div class="space-y-2.5">
             {#each filteredLeads as lead (lead.id)}
               <button
                 onclick={() => (selectedLeadId = lead.id)}
-                class="w-full group text-left p-5 rounded-3xl border-2 transition-all relative overflow-hidden
+                class="w-full group text-left p-4 rounded-2xl border transition-all relative overflow-hidden
                        {selectedLeadId === lead.id
-                  ? 'border-aspada-gold bg-aspada-gold/5 shadow-inner'
-                  : 'border-slate-50 bg-white hover:border-slate-200 hover:shadow-lg hover:-translate-y-0.5'}"
+                  ? 'border-aspada-gold bg-aspada-gold/10 shadow-sm'
+                  : 'border-aspada-steel/10 bg-white/75 hover:border-aspada-gold/40 hover:bg-white'}"
               >
-                <div class="flex justify-between items-start gap-4">
+                <div class="flex justify-between items-start gap-3">
                   <div class="min-w-0">
-                    <p class="font-black text-aspada-navy truncate text-lg">
+                    <p class="font-display font-bold text-aspada-navy truncate text-base">
                       {lead.fullName || 'Anonymous'}
                     </p>
-                    <p class="text-xs text-aspada-steel font-medium truncate mt-0.5 opacity-70">
+                    <p class="text-xs text-aspada-steel font-medium truncate mt-0.5">
                       {lead.contactEmail || 'No email'} • {lead.contactNo || 'No phone'}
                     </p>
                   </div>
-                  <div class="flex flex-col items-end gap-2">
+                  <div class="flex flex-col items-end gap-1.5 shrink-0">
                     <span
-                      class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest text-white shadow-sm {getStatusColor(
+                      class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {getStatusColor(
                         lead.status || ''
                       )}"
                     >
-                      {lead.status}
+                      {lead.status || 'New'}
                     </span>
-                    <span class="text-[9px] text-slate-400 font-bold uppercase tracking-tighter">
+                    <span class="text-[10px] text-aspada-navy/45 font-semibold">
                       {new Date(lead.created).toLocaleDateString()}
                     </span>
                   </div>
                 </div>
-
-                {#if selectedLeadId === lead.id}
-                  <div
-                    class="absolute bottom-0 left-0 h-1 bg-aspada-gold w-full"
-                    transition:fade
-                  ></div>
-                {/if}
               </button>
             {/each}
           </div>
@@ -267,45 +376,52 @@
       </div>
     </div>
 
-    <!-- Lead Details Panel -->
+    <!-- Lead Details Panel (visible on mobile when selectedLead exists) -->
     <div
-      class="hidden lg:flex lg:w-3/5 flex-col bg-white/60 backdrop-blur-xl border border-slate-200 rounded-[2.5rem] overflow-hidden shadow-2xl shadow-slate-200/50"
+      class="glass-surface rounded-3xl overflow-hidden flex-col lg:col-span-7 {selectedLead
+        ? 'flex'
+        : 'hidden lg:flex'}"
     >
       {#if selectedLead}
         <div class="flex flex-col h-full" transition:fade>
           <!-- Detail Header -->
-          <div class="p-8 bg-gradient-to-r from-aspada-navy to-aspada-steel text-white relative">
-            <div class="flex justify-between items-start">
+          <div class="p-6 md:p-8 bg-gradient-to-r from-aspada-navy to-aspada-steel text-white">
+            <div class="flex justify-between items-start gap-4">
               <div>
-                <h2 class="text-3xl font-black tracking-tight">{selectedLead.fullName}</h2>
-                <p class="text-white/60 font-bold text-sm mt-1 uppercase tracking-widest">
+                <button
+                  onclick={() => (selectedLeadId = null)}
+                  class="lg:hidden inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-aspada-gold mb-3"
+                >
+                  <span class="i-lucide-arrow-left"></span> Back to Leads
+                </button>
+                <h2 class="text-2xl md:text-3xl font-display font-extrabold tracking-tight">
+                  {selectedLead.fullName || 'Anonymous'}
+                </h2>
+                <p class="text-aspada-silver/70 font-semibold text-xs mt-1 uppercase tracking-widest">
                   Lead ID: {selectedLead.id}
                 </p>
               </div>
               <button
-                onclick={() => deleteLead(selectedLead!.id)}
-                class="p-3 bg-rose-500/20 hover:bg-rose-500 text-white rounded-2xl transition-all border border-white/10"
+                onclick={() => deleteLead(selectedLead.id)}
+                class="p-3 bg-rose-500/20 hover:bg-rose-500 text-white rounded-2xl transition-all border border-white/15"
                 title="Delete Lead"
+                aria-label="Delete lead"
               >
                 <span class="i-lucide-trash-2"></span>
               </button>
             </div>
 
-            <div class="flex gap-4 mt-8">
-              <div
-                class="flex-1 bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10"
-              >
-                <p class="text-[10px] uppercase font-black text-white/50 mb-1">Source</p>
-                <p class="font-bold flex items-center gap-2">
+            <div class="grid grid-cols-2 gap-3 mt-6">
+              <div class="glass-surface-dark rounded-2xl p-3.5">
+                <p class="text-[10px] uppercase font-bold text-aspada-silver/60 mb-1">Source</p>
+                <p class="font-bold text-sm flex items-center gap-2 text-aspada-cream">
                   <span class="i-lucide-globe text-aspada-gold"></span>
                   {selectedLead.source || 'Unknown'}
                 </p>
               </div>
-              <div
-                class="flex-1 bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10"
-              >
-                <p class="text-[10px] uppercase font-black text-white/50 mb-1">Created</p>
-                <p class="font-bold flex items-center gap-2">
+              <div class="glass-surface-dark rounded-2xl p-3.5">
+                <p class="text-[10px] uppercase font-bold text-aspada-silver/60 mb-1">Created</p>
+                <p class="font-bold text-sm flex items-center gap-2 text-aspada-cream">
                   <span class="i-lucide-calendar text-aspada-gold"></span>
                   {new Date(selectedLead.created).toLocaleDateString()}
                 </p>
@@ -314,33 +430,33 @@
           </div>
 
           <!-- Detail Content -->
-          <div class="flex-1 overflow-y-auto p-8 space-y-8 custom-scrollbar">
+          <div class="flex-1 overflow-y-auto p-6 md:p-8 space-y-6 custom-scrollbar">
             <!-- Contact Info -->
             <section>
               <h3
-                class="text-xs uppercase tracking-widest font-black text-slate-400 mb-4 flex items-center gap-2"
+                class="text-xs uppercase tracking-widest font-bold text-aspada-steel mb-3 flex items-center gap-2"
               >
                 <span class="i-lucide-contact"></span> Contact Information
               </h3>
-              <div class="grid grid-cols-2 gap-4">
-                <div
-                  class="bg-slate-50 p-5 rounded-3xl border border-slate-100 group hover:border-aspada-gold/30 transition-all"
-                >
-                  <p class="text-[10px] uppercase font-black text-slate-400 mb-1">Email Address</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bento-card p-4">
+                  <p class="text-[10px] uppercase font-bold text-aspada-navy/50 mb-1">
+                    Email Address
+                  </p>
                   <a
                     href="mailto:{selectedLead.contactEmail}"
-                    class="font-bold text-aspada-navy hover:text-aspada-gold transition-colors break-all"
+                    class="font-bold text-sm text-aspada-navy hover:text-aspada-steel transition-colors break-all"
                   >
                     {selectedLead.contactEmail || 'Not provided'}
                   </a>
                 </div>
-                <div
-                  class="bg-slate-50 p-5 rounded-3xl border border-slate-100 group hover:border-aspada-gold/30 transition-all"
-                >
-                  <p class="text-[10px] uppercase font-black text-slate-400 mb-1">Phone Number</p>
+                <div class="bento-card p-4">
+                  <p class="text-[10px] uppercase font-bold text-aspada-navy/50 mb-1">
+                    Phone Number
+                  </p>
                   <a
                     href="tel:{selectedLead.contactNo}"
-                    class="font-bold text-aspada-navy hover:text-aspada-gold transition-colors"
+                    class="font-bold text-sm text-aspada-navy hover:text-aspada-steel transition-colors"
                   >
                     {selectedLead.contactNo || 'Not provided'}
                   </a>
@@ -351,32 +467,41 @@
             <!-- Interests & Preferences -->
             <section>
               <h3
-                class="text-xs uppercase tracking-widest font-black text-slate-400 mb-4 flex items-center gap-2"
+                class="text-xs uppercase tracking-widest font-bold text-aspada-steel mb-3 flex items-center gap-2"
               >
-                <span class="i-lucide-heart"></span> Interests & Preferences
+                <span class="i-lucide-heart"></span> Interests & Notes
               </h3>
-              <div class="bg-slate-50 p-6 rounded-3xl border border-slate-100 space-y-6">
+              <div class="bento-card p-5 space-y-4">
                 <div>
-                  <p class="text-[10px] uppercase font-black text-slate-400 mb-2">Interested In</p>
-                  <p
-                    class="text-aspada-navy font-bold text-lg leading-relaxed bg-white p-4 rounded-2xl border border-slate-200"
+                  <label
+                    for="lead-interest"
+                    class="block text-[10px] uppercase font-bold text-aspada-navy/50 mb-2"
                   >
-                    {selectedLead.interest || 'No interest details shared.'}
-                  </p>
+                    Interested In / Notes
+                  </label>
+                  <textarea
+                    id="lead-interest"
+                    rows="3"
+                    bind:value={editedInterest}
+                    placeholder="Add lead interest or follow-up notes..."
+                    class="w-full p-3.5 text-sm rounded-2xl"
+                  ></textarea>
                 </div>
 
-                <div class="grid grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                   <div>
-                    <p class="text-[10px] uppercase font-black text-slate-400 mb-1">
+                    <p class="text-[10px] uppercase font-bold text-aspada-navy/50 mb-1">
                       Preferred Location
                     </p>
-                    <p class="font-bold text-aspada-navy">
+                    <p class="font-bold text-sm text-aspada-navy">
                       {selectedLead.preferredLocation || 'Any'}
                     </p>
                   </div>
                   <div>
-                    <p class="text-[10px] uppercase font-black text-slate-400 mb-1">Budget Range</p>
-                    <p class="font-bold text-aspada-navy">
+                    <p class="text-[10px] uppercase font-bold text-aspada-navy/50 mb-1">
+                      Budget Range
+                    </p>
+                    <p class="font-bold text-sm text-aspada-navy">
                       {#if selectedLead.budgetMin || selectedLead.budgetMax}
                         ₹{selectedLead.budgetMin?.toLocaleString() || '0'} - ₹{selectedLead.budgetMax?.toLocaleString() ||
                           'Any'}
@@ -392,18 +517,18 @@
             <!-- Status Management -->
             <section>
               <h3
-                class="text-xs uppercase tracking-widest font-black text-slate-400 mb-4 flex items-center gap-2"
+                class="text-xs uppercase tracking-widest font-bold text-aspada-steel mb-3 flex items-center gap-2"
               >
                 <span class="i-lucide-trello"></span> Update Lead Status
               </h3>
-              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {#each Object.values(LeadsStatusOptions) as status}
                   <button
-                    onclick={() => updateLeadStatus(selectedLead!.id, status)}
-                    class="p-3 rounded-2xl border-2 text-[10px] font-black uppercase tracking-tight transition-all
+                    onclick={() => updateLeadStatus(selectedLead.id, status)}
+                    class="p-3 rounded-2xl border text-[11px] font-bold uppercase tracking-tight transition-all
                            {selectedLead.status === status
-                      ? 'bg-aspada-navy text-white border-aspada-navy'
-                      : 'bg-white text-slate-500 border-slate-100 hover:border-aspada-gold'}"
+                      ? 'bg-aspada-navy text-aspada-cream border-aspada-navy shadow-md'
+                      : 'bg-white/80 text-aspada-navy/70 border-aspada-steel/15 hover:border-aspada-gold'}"
                   >
                     {status}
                   </button>
@@ -413,35 +538,38 @@
           </div>
 
           <!-- Footer Actions -->
-          <div class="p-6 bg-slate-50 border-t border-slate-200 flex justify-end gap-3">
+          <div
+            class="p-5 bg-aspada-silver/20 border-t border-aspada-steel/15 flex justify-end gap-3"
+          >
             <button
-              class="px-6 py-3 rounded-2xl bg-white border border-slate-200 text-aspada-navy font-black uppercase tracking-widest text-xs hover:bg-slate-100 transition-all"
+              class="px-5 py-3 rounded-2xl bg-white border border-aspada-steel/20 text-aspada-navy font-bold uppercase tracking-wider text-xs hover:bg-aspada-silver/30 transition-all"
               onclick={() => (selectedLeadId = null)}
             >
               Close
             </button>
             <button
-              class="px-6 py-3 rounded-2xl bg-aspada-gold text-aspada-navy font-black uppercase tracking-widest text-xs shadow-lg hover:shadow-aspada-gold/20 transition-all"
-              onclick={() => toast.success('Lead details saved')}
+              disabled={saving}
+              class="px-6 py-3 rounded-2xl bg-aspada-gold text-aspada-navy font-bold uppercase tracking-wider text-xs shadow-md hover:bg-aspada-navy hover:text-aspada-cream disabled:opacity-50 transition-all"
+              onclick={saveLeadInterest}
             >
-              Save Notes
+              {saving ? 'Saving...' : 'Save Notes'}
             </button>
           </div>
         </div>
       {:else}
         <div
-          class="flex flex-col items-center justify-center h-full text-slate-300 gap-6 p-12 text-center"
+          class="flex flex-col items-center justify-center h-full text-aspada-navy/40 gap-5 p-12 text-center"
           transition:fade
         >
           <div
-            class="w-24 h-24 rounded-full bg-slate-50 flex items-center justify-center border-4 border-dashed border-slate-200"
+            class="w-20 h-20 rounded-full bg-aspada-silver/30 flex items-center justify-center border-2 border-dashed border-aspada-steel/25"
           >
-            <span class="i-lucide-user-check text-4xl"></span>
+            <span class="i-lucide-user-check text-3xl text-aspada-steel"></span>
           </div>
           <div>
-            <h3 class="text-2xl font-black text-slate-400">Select a lead</h3>
-            <p class="font-medium mt-2 max-w-xs">
-              Choose a lead from the list to view their full profile and manage their status.
+            <h3 class="text-xl font-display font-bold text-aspada-navy">Select a lead</h3>
+            <p class="text-sm font-medium mt-1.5 max-w-xs text-aspada-steel/80">
+              Choose a lead from the list to view their profile, update notes, and manage status.
             </p>
           </div>
         </div>
@@ -450,6 +578,100 @@
   </div>
 </div>
 
+<!-- Add New Lead Modal -->
+{#if showAddModal}
+  <div
+    class="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-aspada-navy/60 backdrop-blur-md"
+    transition:fade={{ duration: 150 }}
+  >
+    <div
+      class="absolute inset-0"
+      role="button"
+      tabindex="0"
+      aria-label="Close modal"
+      onclick={() => (showAddModal = false)}
+      onkeydown={(e) => e.key === 'Escape' && (showAddModal = false)}
+    ></div>
+    <form
+      onsubmit={createLead}
+      class="glass-surface relative w-full max-w-lg rounded-3xl p-6 md:p-8 space-y-4 z-10 max-h-[90vh] overflow-y-auto custom-scrollbar"
+    >
+      <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-display font-extrabold text-aspada-navy">Add New Lead</h2>
+        <button
+          type="button"
+          onclick={() => (showAddModal = false)}
+          aria-label="Close"
+          class="glass-pill w-9 h-9 flex items-center justify-center text-aspada-cream hover:bg-aspada-gold hover:text-aspada-navy transition-colors"
+        >
+          <span class="i-lucide-x"></span>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <input
+          type="text"
+          required
+          bind:value={newLead.fullName}
+          placeholder="Full Name *"
+          class="text-sm"
+        />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input
+            type="text"
+            bind:value={newLead.contactNo}
+            placeholder="Phone Number"
+            class="text-sm"
+          />
+          <input
+            type="email"
+            bind:value={newLead.contactEmail}
+            placeholder="Email Address"
+            class="text-sm"
+          />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <select bind:value={newLead.source} class="text-sm">
+            {#each Object.values(LeadsSourceOptions) as src}
+              <option value={src}>{src}</option>
+            {/each}
+          </select>
+          <select bind:value={newLead.status} class="text-sm">
+            {#each Object.values(LeadsStatusOptions) as st}
+              <option value={st}>{st}</option>
+            {/each}
+          </select>
+        </div>
+        <input
+          type="text"
+          bind:value={newLead.preferredLocation}
+          placeholder="Preferred Location"
+          class="text-sm"
+        />
+        <textarea
+          rows="3"
+          bind:value={newLead.interest}
+          placeholder="Interest / Notes"
+          class="text-sm"
+        ></textarea>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <button
+          type="button"
+          onclick={() => (showAddModal = false)}
+          class="px-5 py-3 rounded-2xl bg-white border border-aspada-steel/20 text-aspada-navy font-bold text-xs uppercase tracking-wider"
+        >
+          Cancel
+        </button>
+        <button type="submit" disabled={saving} class="text-xs">
+          {saving ? 'Creating...' : 'Create Lead'}
+        </button>
+      </div>
+    </form>
+  </div>
+{/if}
+
 <style>
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -457,19 +679,5 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #e2e8f0;
-    border-radius: 10px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #cbd5e1;
   }
 </style>

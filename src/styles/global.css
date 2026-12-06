@@ -1,11 +1,108 @@
-/* 1. Inject UnoCSS styles (Mandatory) */
-@unocss;
+/* 1. Tailwind CSS v4 */
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+@plugin '@iconify/tailwind4' {
+  prefixes: 'lucide';
+  iconSelector: '.i-{prefix}-{name}';
+  scale: 1.2;
+}
+@source inline('i-lucide-facebook i-lucide-instagram i-lucide-youtube');
+
+@theme {
+  --color-aspada-gold: #d4af37;
+  --color-aspada-navy: #162a47;
+  --color-aspada-cream: #fbfbeb;
+  --color-aspada-steel: #2e5a88;
+  --color-aspada-silver: #e0ebf3ff;
+
+  --font-sans: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+}
+
+@utility btn-primary {
+  @apply px-8 py-3 rounded-full bg-aspada-gold text-aspada-navy font-bold transition-all duration-300 hover:scale-[1.02] hover:bg-aspada-silver active:scale-95 shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aspada-gold;
+}
+
+@utility glass-surface {
+  background: color-mix(in srgb, var(--color-aspada-cream) 55%, rgba(255, 255, 255, 0.78));
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid color-mix(in srgb, var(--color-aspada-silver) 75%, rgba(255, 255, 255, 0.6));
+  box-shadow:
+    0 12px 36px color-mix(in srgb, var(--color-aspada-navy) 8%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+@utility glass-surface-dark {
+  background: color-mix(in srgb, var(--color-aspada-navy) 74%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid color-mix(in srgb, var(--color-aspada-silver) 18%, transparent);
+  box-shadow:
+    0 12px 32px color-mix(in srgb, var(--color-aspada-navy) 24%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-aspada-cream) 14%, transparent);
+}
+
+@utility glass-pill {
+  background: color-mix(in srgb, var(--color-aspada-navy) 78%, transparent);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid color-mix(in srgb, var(--color-aspada-silver) 22%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-aspada-cream) 16%, transparent);
+  @apply rounded-full;
+}
+
+@utility glass-card {
+  @apply glass-surface rounded-3xl;
+}
+
+@utility bento-card {
+  background: color-mix(in srgb, var(--color-aspada-cream) 42%, rgba(255, 255, 255, 0.86));
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid color-mix(in srgb, var(--color-aspada-steel) 16%, transparent);
+  box-shadow:
+    0 8px 28px color-mix(in srgb, var(--color-aspada-navy) 6%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  @apply rounded-3xl transition-all duration-300 ease-out;
+}
+
+@utility bento-grid {
+  @apply grid gap-5 md:gap-6;
+}
+
+@utility section-title {
+  @apply text-4xl md:text-5xl font-display font-bold text-aspada-cream tracking-tight mb-8;
+}
+
+@utility flex-center {
+  @apply flex items-center justify-center;
+}
+
+/* Iconify Lucide mask defaults (matches UnoCSS presetIcons scale: 1.2) */
+[class^='i-lucide-'],
+[class*=' i-lucide-'] {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1.2em;
+  height: 1.2em;
+  background-color: currentColor;
+  -webkit-mask-image: var(--svg);
+  mask-image: var(--svg);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
 
 /* 2. Base Modern Reset */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
 }
 
 html {
@@ -18,33 +115,47 @@ html {
 
 body {
   overflow-x: hidden;
+  background-color: color-mix(in srgb, var(--color-aspada-cream) 45%, #ffffff);
 }
 body::before {
   content: '';
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-
-  /* Replace 'your-file.svg' with your actual path */
-  background-image: url('../assets/background.jpg');
-  background-size: cover;
-  background-position: center;
-
-  /* The Blur Effect */
-  filter: blur(1px);
-
-  /* Optional: Zoom in slightly to hide the "clean" edges caused by blur */
-  transform: scale(2);
-
-  /* Keeps it behind your text/content */
+  inset: 0;
   z-index: -1;
-
-  /* Adjust brightness if the SVG makes text hard to read */
-  opacity: 0.5;
-  background-color: #ffffffaa; /* Darkens the SVG */
-  background-blend-mode: overlay;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      900px circle at 12% 10%,
+      color-mix(in srgb, var(--color-aspada-silver) 55%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      750px circle at 88% 18%,
+      color-mix(in srgb, var(--color-aspada-gold) 12%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      850px circle at 78% 82%,
+      color-mix(in srgb, var(--color-aspada-steel) 10%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      700px circle at 18% 85%,
+      color-mix(in srgb, var(--color-aspada-cream) 70%, transparent),
+      transparent 55%
+    );
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.9;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg fill='none' stroke='%232e5a88' stroke-opacity='0.14' stroke-width='1'%3E%3Cpath d='M0 70H420M0 140H420M0 210H420M0 280H420M0 350H420M70 0V420M140 0V420M210 0V420M280 0V420M350 0V420' stroke-opacity='0.08'/%3E%3Cpath d='M28 118V46L64 24L100 46V118H28Z' stroke-width='1.2'/%3E%3Cpath d='M42 118V82H64V118M76 66H90V86H76Z'/%3E%3Cpath d='M160 124V38H228V124M176 56H192V70H176ZM200 56H216V70H200ZM176 82H192V96H176ZM200 82H216V96H200Z' stroke-width='1.2'/%3E%3Cpath d='M228 72H260V124H228'/%3E%3Cpath d='M294 36H392V128H294Z'/%3E%3Cpath d='M294 82H392M343 36V128M343 82H372V108H343' stroke-dasharray='4 4'/%3E%3Cpath d='M32 238C78 206 132 214 172 246C212 278 264 274 304 242C344 210 384 218 410 244' stroke-opacity='0.13'/%3E%3Cpath d='M44 260C86 232 136 240 174 268C212 296 262 292 298 264' stroke-opacity='0.1'/%3E%3Cpath d='M36 308H176V392H36Z' stroke-width='1.2'/%3E%3Cpath d='M36 350H176M84 308V392M130 308V392'/%3E%3Cpath d='M240 388V312L276 286L312 312V388M312 332H378V388H312' stroke-width='1.2'/%3E%3Cpath d='M326 348H344V366H326ZM352 348H370V366H352Z'/%3E%3C/g%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='0.34' stroke-width='1.3'%3E%3Cpath d='M28 132H100M28 128V136M100 128V136'/%3E%3Cpath d='M160 26H228M160 22V30M228 22V30'/%3E%3Ccircle cx='358' cy='182' r='16' stroke-opacity='0.26'/%3E%3Cpath d='M358 160V204M336 182H380M358 166L363 182L358 178L353 182Z'/%3E%3Ccircle cx='64' cy='24' r='2.5' fill='%23d4af37' fill-opacity='0.3'/%3E%3Ccircle cx='276' cy='286' r='2.5' fill='%23d4af37' fill-opacity='0.3'/%3E%3Ccircle cx='210' cy='210' r='2' fill='%23d4af37' fill-opacity='0.28'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 420px 420px;
+  -webkit-mask-image: radial-gradient(ellipse 95% 90% at 50% 45%, #000 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 95% 90% at 50% 45%, #000 70%, transparent 100%);
 }
 /* 4. Selection Color */
 ::selection {
@@ -87,47 +198,60 @@ body::before {
 }
 
 @layer base {
-  /* Global Fruity Text Inputs & Textareas */
+  /* Global Text Inputs & Textareas */
   input[type='text'],
   input[type='email'],
   input[type='number'],
   input[type='password'],
   textarea {
-    @apply w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl 
-           outline-none transition-all duration-300 font-bold text-aspada-navy;
+    @apply w-full p-4 bg-aspada-silver/30 border border-aspada-steel/20 rounded-2xl 
+           outline-none transition-all duration-300 font-semibold text-aspada-navy placeholder:text-aspada-navy/40;
   }
 
-  /* Fruity Interaction: Elevation and Ring on Focus */
+  /* Focus: Elevation and Theme Ring */
   input:focus,
   textarea:focus {
-    @apply bg-white border-aspada-gold/30 ring-4 ring-aspada-gold/10 shadow-xl -translate-y-[1px];
+    @apply bg-white border-aspada-gold/50 ring-4 ring-aspada-gold/15 shadow-lg -translate-y-[1px];
   }
 
-  /* Fruity Dropdowns (Select) */
+  /* Dropdowns (Select) */
   select {
-    @apply w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl 
+    @apply w-full p-4 bg-aspada-silver/30 border border-aspada-steel/20 rounded-2xl 
            appearance-none outline-none transition-all duration-300 
-           font-bold text-aspada-navy cursor-pointer;
-    /* Custom Fruity Arrow */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%230a192f'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+           font-semibold text-aspada-navy cursor-pointer;
+    /* Custom Arrow */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23162a47'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 1rem center;
     background-size: 1.2em;
   }
 
   select:focus {
-    @apply bg-white ring-4 ring-aspada-gold/10 shadow-lg;
+    @apply bg-white border-aspada-gold/50 ring-4 ring-aspada-gold/15 shadow-lg;
   }
 
-  /* Fruity Buttons */
+  /* Submit Buttons */
   button[type='submit'] {
-    @apply px-8 py-4 bg-aspada-navy text-white rounded-2xl font-black 
-           uppercase tracking-widest transition-all duration-500 
-           ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-95;
+    @apply px-8 py-4 bg-aspada-navy text-aspada-cream rounded-2xl font-bold 
+           uppercase tracking-widest transition-all duration-300 
+           active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aspada-gold;
   }
 
   button[type='submit']:hover {
-    @apply bg-aspada-gold shadow-2xl -translate-y-1;
+    @apply bg-aspada-steel text-white shadow-xl -translate-y-0.5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 
   .custom-scrollbar::-webkit-scrollbar {

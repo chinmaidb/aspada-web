@@ -1,16 +1,17 @@
 ---
-import MouseTracker from '../components/MouseTracker.svelte'
 import '../styles/global.css'
 interface Props {
   title: string
   description?: string
   image?: string
+  preloadImage?: string
 }
 
 const {
   title,
   description = 'Aspada - Building Legacy, Crafting Dreams. Premium Real Estate Development.',
   image = '../assets/3D.jpg',
+  preloadImage,
 } = Astro.props
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
@@ -23,7 +24,14 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="generator" content={Astro.generator} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+    />
     <title>{title}</title>
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
     <meta name="description" content={description} />
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
@@ -42,8 +50,36 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
   <body
     class="bg-white text-aspada-navy font-sans selection:bg-aspada-gold selection:text-aspada-steel w-full"
   >
-    <MouseTracker client:load>
+    <div class="relative min-h-screen w-full overflow-x-hidden">
+      <div
+        id="mouse-tracker"
+        aria-hidden="true"
+        class="pointer-events-none fixed inset-0 z-30 opacity-0 transition-opacity duration-300"
+        style="background: radial-gradient(600px circle at var(--mx, 0px) var(--my, 0px), rgba(212, 175, 55, 0.1), transparent 40%);"
+      >
+      </div>
       <slot />
-    </MouseTracker>
+    </div>
+    <script is:inline>
+      const tracker = document.getElementById('mouse-tracker')
+      if (tracker) {
+        document.addEventListener(
+          'pointermove',
+          (e) => {
+            tracker.style.setProperty('--mx', `${e.clientX}px`)
+            tracker.style.setProperty('--my', `${e.clientY}px`)
+            tracker.style.opacity = '1'
+          },
+          { passive: true }
+        )
+        document.addEventListener(
+          'pointerleave',
+          () => {
+            tracker.style.opacity = '0'
+          },
+          { passive: true }
+        )
+      }
+    </script>
   </body>
 </html>

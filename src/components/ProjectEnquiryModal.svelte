@@ -45,7 +45,7 @@
 {#if isOpen}
   <div
     use:portal
-    class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-aspada-navy/60 backdrop-blur-md animate-in fade-in duration-300"
+    class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-aspada-navy/65 backdrop-blur-md animate-in fade-in duration-300"
   >
     <!-- Close on backdrop click -->
     <div
@@ -57,13 +57,13 @@
     ></div>
 
     <div
-      class="relative w-full max-w-6xl bg-white rounded-[2rem] md:rounded-[3rem] shadow-2xl overflow-hidden border border-white/20 animate-in zoom-in-95 duration-300 flex flex-col md:flex-row max-h-[95vh] md:max-h-[90vh] font-sans"
+      class="glass-surface relative w-full max-w-6xl rounded-3xl overflow-hidden animate-in zoom-in-95 duration-300 flex flex-col md:flex-row max-h-[95vh] md:max-h-[90vh] font-sans"
     >
       <!-- Close Button -->
       <button
         onclick={toggleModal}
         aria-label="Close modal"
-        class="absolute top-3 right-3 md:top-6 md:right-6 z-[120] w-9 h-9 md:w-11 md:h-11 bg-white/90 backdrop-blur-xl rounded-full flex items-center justify-center text-aspada-navy hover:bg-aspada-gold hover:text-white transition-all shadow-xl border border-slate-200"
+        class="glass-pill absolute top-3 right-3 md:top-6 md:right-6 z-[120] w-10 h-10 flex items-center justify-center text-aspada-cream hover:bg-aspada-gold hover:text-aspada-navy transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-aspada-gold"
       >
         <span class="i-lucide-x text-lg md:text-xl"></span>
       </button>

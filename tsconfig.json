@@ -15,13 +15,12 @@
     "incremental": true,
     "tsBuildInfoFile": "./node_modules/.cache/tsconfig.tsbuildinfo",
     "types": ["astro/client"],
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
-      "$components/*": ["src/components/*"],
-      "$lib/*": ["src/lib/*"],
-      "$types/*": ["src/types/*"],
-      "$layouts/*": ["src/layouts/*"]
+      "@/*": ["./src/*"],
+      "$components/*": ["./src/components/*"],
+      "$lib/*": ["./src/lib/*"],
+      "$types/*": ["./src/types/*"],
+      "$layouts/*": ["./src/layouts/*"]
     }
   },
   "include": [".astro/types.d.ts", "src/**/*", "src/env.d.ts"],

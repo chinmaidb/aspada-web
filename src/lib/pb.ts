@@ -1,9 +1,9 @@
 import PocketBase from 'pocketbase'
 import type { TypedPocketBase } from '../types/pocketbase-types'
 
-// Resolve URL at runtime (Netlify Functions first)
+// Resolve URL at runtime (Node SSR first)
 function getPbUrl(): string {
-  // 1. Runtime (Netlify SSR / Functions)
+  // 1. Runtime (Node SSR)
   if (typeof process !== 'undefined' && process.env.PUBLIC_PB_URL) {
     return process.env.PUBLIC_PB_URL
   }

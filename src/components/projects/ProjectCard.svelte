@@ -51,22 +51,22 @@
   target="_blank"
   aria-label={`View details for ${project.title}`}
   class="
+    bento-card
     group
     relative
     flex
     flex-col
-    rounded-xl
     overflow-hidden
-    border border-aspada-steel/30
-    bg-transparent
-    shadow-sm
+    hover:-translate-y-1
     hover:shadow-xl
-    transition-shadow
-    duration-500
+    hover:border-aspada-gold/40
+    focus-visible:outline-2
+    focus-visible:outline-offset-2
+    focus-visible:outline-aspada-gold
   "
 >
   <!-- Image -->
-  <div class={`relative ${variants.aspect} overflow-hidden`}>
+  <div class={`relative ${variants.aspect} overflow-hidden rounded-t-3xl`}>
     {#if project.coverImage}
       <img
         src={coverImageUrl}
@@ -84,14 +84,13 @@
     <div class="absolute top-3 left-3">
       <span
         class="
-          bg-aspada-navy
+          glass-pill
           px-3 py-1
-          text-aspada-cream/80
+          text-aspada-cream
           text-[10px]
           font-bold
           uppercase
           tracking-wider
-          rounded-sm
         "
       >
         {status}
@@ -101,12 +100,13 @@
 
   <!-- Content -->
   <div class={`flex flex-col flex-grow ${variants.padding}`}>
-    <span class={`text-aspada-navy/60 font-bold uppercase tracking-widest mb-3 ${variants.meta}`}>
+    <span class={`text-aspada-steel font-bold uppercase tracking-widest mb-2 ${variants.meta}`}>
       {project.category}
     </span>
 
     <h3
       class={`
+        font-display
         font-bold
         text-aspada-navy
         leading-tight
@@ -119,22 +119,23 @@
       {project.title}
     </h3>
 
-    <div class={`flex items-center gap-1 text-aspada-navy/50 uppercase ${variants.meta}`}>
-      <span class="i-lucide-map-pin text-sm"></span>
+    <div class={`flex items-center gap-1.5 text-aspada-navy/60 uppercase ${variants.meta}`}>
+      <span class="i-lucide-map-pin text-sm text-aspada-gold"></span>
       {location}
     </div>
 
-    <div class="mt-auto pt-5 border-t border-aspada-steel/20 flex justify-between items-center">
-      <span class="text-xs font-bold uppercase tracking-widest opacity-70"> View Details </span>
+    <div class="mt-auto pt-4 border-t border-aspada-steel/15 flex justify-between items-center">
+      <span class="text-xs font-bold uppercase tracking-widest text-aspada-navy/70"> View Details </span>
 
       <div
         class={`
           flex items-center justify-center
-          rounded-lg
+          rounded-xl
           bg-aspada-navy
-          text-white
-          transition-colors
-          group-hover:bg-aspada-steel
+          text-aspada-cream
+          transition-all duration-300
+          group-hover:bg-aspada-gold
+          group-hover:text-aspada-navy
           ${variants.cta}
         `}
       >

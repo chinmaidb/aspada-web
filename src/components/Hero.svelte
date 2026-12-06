@@ -85,6 +85,8 @@
                 src={project.coverImageUrl}
                 alt={project.title}
                 loading={index === 0 ? 'eager' : 'lazy'}
+                fetchpriority={index === 0 ? 'high' : 'auto'}
+                decoding="async"
                 class="absolute inset-0 w-full h-full object-cover"
               />
 

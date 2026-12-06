@@ -7,17 +7,22 @@ const { companyProfile } = Astro.props
 ---
 
 <style>
-  /* NAVBAR SCROLL STATES */
+  /* NAVBAR SCROLL STATES — Liquid Glass derived from theme tokens */
   html[data-scrolled] #navbar-container {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(12px);
-    border-color: rgba(120, 130, 140, 0.1);
+    background: color-mix(in srgb, var(--color-aspada-cream) 78%, rgba(255, 255, 255, 0.85));
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-aspada-steel) 15%, transparent);
+    box-shadow:
+      0 8px 28px color-mix(in srgb, var(--color-aspada-navy) 8%, transparent),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.45);
   }
 
   html:not([data-scrolled]) #navbar-container {
-    background: rgba(22, 42, 71, 0.2);
-    backdrop-filter: blur(6px);
-    border-color: rgba(255, 255, 255, 0.05);
+    background: color-mix(in srgb, var(--color-aspada-navy) 42%, transparent);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-aspada-silver) 14%, transparent);
   }
 
   /* HOVER BEHAVIORS */
@@ -26,16 +31,14 @@ const { companyProfile } = Astro.props
     transition: all 0.2s ease;
   }
   html:not([data-scrolled]) .nav-link:hover {
-    background: rgba(22, 42, 71, 0.2);
-    backdrop-filter: blur(6px);
-    color: #d4af37 !important;
-    border-bottom-color: #d4af37 !important;
+    background: color-mix(in srgb, var(--color-aspada-navy) 55%, transparent);
+    color: var(--color-aspada-gold) !important;
+    border-bottom-color: var(--color-aspada-gold) !important;
   }
   html[data-scrolled] .nav-link:hover {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(12px);
-    color: #d4af37 !important;
-    border-bottom-color: #d4af37 !important;
+    background: color-mix(in srgb, var(--color-aspada-gold) 10%, transparent);
+    color: var(--color-aspada-steel) !important;
+    border-bottom-color: var(--color-aspada-gold) !important;
   }
   .social-icon:hover {
     color: #d4af37 !important;
@@ -128,6 +131,9 @@ const { companyProfile } = Astro.props
           <Image
             src={logo}
             alt="Logo"
+            width={160}
+            format="webp"
+            loading="eager"
             class="h-16 w-auto object-contain transition-all duration-500 html-scrolled:h-12"
           />
         </div>

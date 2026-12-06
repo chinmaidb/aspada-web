@@ -1,9 +1,9 @@
-import netlify from '@astrojs/netlify'
+import node from '@astrojs/node'
 import sitemap from '@astrojs/sitemap'
 import svelte from '@astrojs/svelte'
+import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
 import { fileURLToPath } from 'node:url'
-import UnoCSS from 'unocss/astro'
 import { loadEnv } from 'vite'
 
 const { PUBLIC_PB_URL, PUBLIC_SITE_URL } = loadEnv(
@@ -15,8 +15,8 @@ const { PUBLIC_PB_URL, PUBLIC_SITE_URL } = loadEnv(
 export default defineConfig({
   site: PUBLIC_SITE_URL,
   output: 'server',
-  integrations: [UnoCSS(), svelte({ extensions: ['.svelte'] }), sitemap()],
-  adapter: netlify({ edgeMiddleware: true }),
+  integrations: [svelte({ extensions: ['.svelte'] }), sitemap()],
+  adapter: node({ mode: 'standalone' }),
   image: {
     domains: [
       'images.unsplash.com',
@@ -29,6 +29,7 @@ export default defineConfig({
     ].filter(Boolean),
   },
   vite: {
+    plugins: [tailwindcss()],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -78,8 +79,6 @@ export default defineConfig({
           '**/.git/**',
           '**/dist/**',
           '**/.astro/**',
-          '**/dist/**',
-          '**/.netlify/**',
         ],
       },
     },
