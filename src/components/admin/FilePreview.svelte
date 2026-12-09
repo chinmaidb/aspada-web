@@ -17,7 +17,7 @@
   let attachments = $derived(record.attachments || [])
   let emblaApi = $state<any>()
 
-  const options = { loop: true, startIndex: activeFileIndex }
+  const options = $derived({ loop: true, startIndex: activeFileIndex })
   const plugins = [
     Autoplay({
       delay: 3000,
@@ -59,8 +59,11 @@
     return /\.pdf$/i.test(filename || '')
   }
 
-  // Derived current state from Embla if possible, or props
-  let currentIndex = $state(activeFileIndex)
+  let currentIndex = $state(0)
+
+  $effect(() => {
+    currentIndex = activeFileIndex
+  })
 
   $effect(() => {
     if (emblaApi) {
@@ -73,7 +76,7 @@
   let currentFile = $derived(attachments[currentIndex])
 </script>
 
-<div class="fixed inset-0 z-[110] flex items-center justify-center p-4 sm:p-10">
+<div class="fixed inset-0 z-110 flex items-center justify-center p-4 sm:p-10">
   <!-- Backdrop -->
   <div
     class="absolute inset-0 bg-slate-900/90 backdrop-blur-md"
@@ -118,9 +121,9 @@
           title="Open in new tab"
         >
           <span class="i-lucide-external-link text-lg"></span>
-          <span class="text-[10px] font-black uppercase tracking-widest hidden sm:inline"
-            >Open Original</span
-          >
+          <span class="text-[10px] font-black uppercase tracking-widest hidden sm:inline">
+            Open Original
+          </span>
         </button>
 
         <button

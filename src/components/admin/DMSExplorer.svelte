@@ -13,8 +13,10 @@
   import FilePreview from './FilePreview.svelte'
   import FileUploadTracker from './FileUploadTracker.svelte'
   import Modal from './Modal.svelte'
-
-  let { onVentureSelect } = $props<{ onVentureSelect?: (id: string | null) => void }>()
+  type Props = {
+    onVentureSelect?: (id: string | null) => void
+  }
+  let { onVentureSelect }: Props = $props()
 
   // --- State ---
   type ExplorerItem = {
@@ -338,7 +340,7 @@
 <div
   role="main"
   aria-label="DMS Explorer"
-  class="flex flex-col h-[calc(100vh-8rem)] sm:h-[calc(100vh-10rem)] bg-white rounded-[2rem] sm:rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-100"
+  class="flex flex-col h-[calc(100vh-8rem)] sm:h-[calc(100vh-10rem)] bg-white rounded-4xl sm:rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-100"
   oncontextmenu={(e) => onContextMenu(e, null)}
 >
   <!-- Header / Breadcrumbs -->
@@ -469,7 +471,7 @@
             <!-- Icon -->
             <div
               class="shrink-0 flex items-center justify-center transition-transform group-hover:scale-110
-              {viewMode === 'grid' ? 'w-16 h-16 mb-3 rounded-[1.5rem]' : 'w-10 h-10 rounded-xl'}
+              {viewMode === 'grid' ? 'w-16 h-16 mb-3 rounded-3xl' : 'w-10 h-10 rounded-xl'}
               {item.type === 'venture' ? 'bg-blue-50 text-blue-500' : ''}
               {item.type === 'process' ? 'bg-amber-50 text-amber-500' : ''}
               {item.type === 'document' ? 'bg-emerald-50 text-emerald-500' : ''}"
@@ -529,7 +531,7 @@
 <!-- Context Menu -->
 {#if contextMenu.visible}
   <div
-    class="fixed z-[100] bg-white border border-slate-100 shadow-2xl rounded-2xl py-2 min-w-[200px] animate-in fade-in zoom-in-95 duration-100"
+    class="fixed z-100 bg-white border border-slate-100 shadow-2xl rounded-2xl py-2 min-w-50 animate-in fade-in zoom-in-95 duration-100"
     style="left: {contextMenu.x}px; top: {contextMenu.y}px;"
     role="menu"
     tabindex="-1"
@@ -733,28 +735,34 @@
       </div>
     </div>
 
-    <div class="space-y-2 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+    <div class="space-y-2 max-h-75 overflow-y-auto pr-2 custom-scrollbar">
       {#if selectedDocument?.attachments}
         {#each selectedDocument.attachments as filename, idx}
           <div
-            class="flex items-center justify-between bg-white border border-slate-100 rounded-2xl px-4 py-3 shadow-sm group hover:border-aspada-gold/30 transition-all cursor-pointer"
-            onclick={() => handleFileInModalClick(selectedDocument!, filename, idx)}
+            class="flex items-center justify-between bg-white border border-slate-100 rounded-2xl px-4 py-3 shadow-sm group hover:border-aspada-gold/30 transition-all"
           >
-            <div class="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              class="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
+              onclick={() => handleFileInModalClick(selectedDocument!, filename, idx)}
+            >
               <span
-                class="i-lucide-file-text {isPreviewable(filename)
+                class="i-lucide-file-text shrink-0 {isPreviewable(filename)
                   ? 'text-aspada-gold'
                   : 'text-slate-300'} group-hover:scale-110 transition-transform"
               ></span>
-              <span class="text-xs text-slate-600 truncate font-bold">{filename}</span>
-            </div>
+
+              <span class="text-xs text-slate-600 truncate font-bold">
+                {filename}
+              </span>
+            </button>
+
             <button
-              onclick={(e) => {
-                e.stopPropagation()
-                downloadFile(selectedDocument!, filename)
-              }}
-              class="text-slate-400 hover:text-aspada-gold hover:bg-aspada-gold/5 transition-all p-2 rounded-lg"
+              type="button"
+              onclick={() => downloadFile(selectedDocument!, filename)}
+              class="text-slate-400 hover:text-aspada-gold hover:bg-aspada-gold/5 transition-all p-2 rounded-lg shrink-0"
               title="Download"
+              aria-label="Download {filename}"
             >
               <span class="i-lucide-download text-lg"></span>
             </button>

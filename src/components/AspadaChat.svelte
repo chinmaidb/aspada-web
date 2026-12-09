@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { actions } from 'astro:actions'
   import { onMount } from 'svelte'
   import pb from '../lib/pb'
 
@@ -95,9 +94,12 @@
   // NEW: Feedback Handler
   async function submitFeedback(cacheId: string, isHelpful: boolean) {
     if (!cacheId) return
-    const { error } = await actions.submitFeedback({ cacheId, isHelpful })
-    if (!error) {
-      // Optional: Visual toast or disable buttons
+    const res = await fetch('/api/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cacheId, isHelpful }),
+    })
+    if (res.ok) {
       console.log('Feedback submitted')
     }
   }
@@ -111,27 +113,30 @@
     isTyping = true
 
     try {
-      const { data, error } = await actions.chatWithAI({
-        message: userText,
-        // Map history back to plain text format Gemini expects
-        history: dbMessages.map((m) => ({ role: m.role, parts: m.parts })).slice(0, -1),
-        sessionId: sessionId,
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: userText,
+          history: dbMessages.map((m) => ({ role: m.role, parts: m.parts })).slice(0, -1),
+          sessionId: sessionId,
+        }),
       })
 
-      if (data) {
-        // 'data' is now an object: { text, cacheId, isSemantic }
+      if (res.ok) {
+        const data = await res.json()
         if (!dbMessages.some((m) => m.parts[0].text === data.text)) {
           dbMessages = [
             ...dbMessages,
             {
               role: 'model',
               parts: [{ text: data.text }],
-              cacheId: data.cacheId, // STORED FOR FEEDBACK
-              isSemantic: data.isSemantic, // STORED FOR UI BADGE
+              cacheId: data.cacheId,
+              isSemantic: data.isSemantic,
             },
           ]
         }
-      } else if (error) {
+      } else {
         dbMessages = [...dbMessages, { role: 'model', parts: [{ text: 'Error connecting...' }] }]
       }
     } catch (err) {
@@ -200,21 +205,13 @@
             {#if msg.role === 'model' && msg.cacheId}
               <div class="flex gap-2 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
                 <button
-                  onclick={() =>
-                    actions.submitFeedback({
-                      cacheId: msg.cacheId,
-                      isHelpful: true,
-                    })}
+                  onclick={() => submitFeedback(msg.cacheId, true)}
                   class="text-[10px] flex items-center gap-1 text-slate-400 hover:text-emerald-500"
                 >
                   <span class="i-lucide-thumbs-up w-3 h-3"></span> Helpful
                 </button>
                 <button
-                  onclick={() =>
-                    actions.submitFeedback({
-                      cacheId: msg.cacheId,
-                      isHelpful: false,
-                    })}
+                  onclick={() => submitFeedback(msg.cacheId, false)}
                   class="text-[10px] flex items-center gap-1 text-slate-400 hover:text-rose-500"
                 >
                   <span class="i-lucide-thumbs-down w-3 h-3"></span> Unhelpful

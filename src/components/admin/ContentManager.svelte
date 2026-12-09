@@ -1,10 +1,10 @@
 <script>
+  import toast from 'svelte-french-toast'
   import pb from '../../lib/pb'
-  import { uploadAttachment, deleteAttachment } from '../../lib/utils'
-  import Modal from './Modal.svelte'
+  import { deleteAttachment, uploadAttachment } from '../../lib/utils'
   import MilkdownEditor from '../MilkdownEditor.svelte'
   import Autocomplete from './Autocomplete.svelte'
-  import toast from 'svelte-french-toast'
+  import Modal from './Modal.svelte'
   // Master list state
   let posts = $state([])
   let currentPage = $state(1)
@@ -203,8 +203,9 @@
       <button
         onclick={newPost}
         class="text-sm text-white bg-aspada-navy px-4 py-2 rounded-lg font-bold hover:bg-aspada-navy/80 transition-colors"
-        >+ New Post</button
       >
+        + New Post
+      </button>
     </div>
 
     <div class="flex-1 overflow-y-auto p-4 space-y-3">
@@ -213,7 +214,7 @@
       {:else if posts.length === 0}
         <div class="text-center py-10 text-slate-400">No posts found.</div>
       {:else}
-        {#each posts as p}
+        {#each posts as p (p.id)}
           <div
             class="group p-4 rounded-2xl cursor-pointer border border-transparent hover:border-aspada-gold/30 hover:bg-slate-50 transition-all relative"
             class:bg-slate-100={selectedId === p.id}
@@ -236,11 +237,12 @@
                 </div>
                 {#if p.expand?.category && p.expand.category.length > 0}
                   <div class="flex flex-wrap gap-1 mt-2">
-                    {#each p.expand.category.slice(0, 2) as cat}
+                    {#each p.expand.category.slice(0, 2) as cat (cat.id)}
                       <span
                         class="text-xs bg-aspada-gold/10 text-aspada-gold px-2 py-0.5 rounded-full"
-                        >{cat.title}</span
                       >
+                        {cat.title}
+                      </span>
                     {/each}
                   </div>
                 {/if}
@@ -271,9 +273,9 @@
       >
         Previous
       </button>
-      <span class="text-sm flex items-center px-2 text-slate-500"
-        >Page {currentPage} of {totalPages}</span
-      >
+      <span class="text-sm flex items-center px-2 text-slate-500">
+        Page {currentPage} of {totalPages}
+      </span>
       <button
         onclick={() => loadData(currentPage + 1)}
         disabled={currentPage === totalPages || loading}
@@ -328,7 +330,7 @@
           {#key selectedId}
             <MilkdownEditor
               bind:value={formContent}
-              class="w-full min-h-[200px] p-4 bg-slate-50 border border-slate-200 rounded-xl focus-within:ring-2 focus-within:ring-aspada-gold focus-within:bg-white transition-all"
+              class="w-full min-h-50 p-4 bg-slate-50 border border-slate-200 rounded-xl focus-within:ring-2 focus-within:ring-aspada-gold focus-within:bg-white transition-all"
               placeholder="Write your post content..."
             />
           {/key}
@@ -435,8 +437,9 @@
 >
   <div class="space-y-4">
     <label class="block">
-      <span class="text-sm font-bold text-slate-700">Title <span class="text-red-500">*</span></span
-      >
+      <span class="text-sm font-bold text-slate-700">
+        Title <span class="text-red-500">*</span>
+      </span>
       <input
         bind:value={newItemTitle}
         class="w-full mt-1 p-3 border rounded-xl focus:ring-2 focus:ring-aspada-gold/50 outline-none"

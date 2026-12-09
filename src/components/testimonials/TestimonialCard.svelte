@@ -22,7 +22,7 @@
 >
   <!-- Brand Gradient Aura -->
   <div
-    class="absolute inset-0 bg-gradient-to-br from-aspada-gold/20 via-transparent to-aspada-navy/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+    class="absolute inset-0 bg-linear-to-br from-aspada-gold/20 via-transparent to-aspada-navy/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700"
   ></div>
 
   <div
@@ -37,14 +37,14 @@
 
     <!-- Author Section -->
     <div class="flex items-center gap-5 mb-8 relative z-10">
-      <div class="relative flex-shrink-0">
+      <div class="relative shrink-0">
         <!-- Avatar Ring & Glow -->
         <div
           class="absolute inset-0 rounded-full bg-aspada-gold/40 blur-xl group-hover:blur-2xl scale-90 transition-all duration-700"
         ></div>
 
         <div
-          class="relative w-20 h-20 rounded-full p-1 bg-gradient-to-tr from-aspada-gold to-aspada-cream shadow-lg transition-transform duration-700 group-hover:scale-110 group-hover:rotate-3 flex items-center justify-center text-2xl font-display font-black text-aspada-navy border-4 border-white"
+          class="relative w-20 h-20 rounded-full p-1 bg-linear-to-tr from-aspada-gold to-aspada-cream shadow-lg transition-transform duration-700 group-hover:scale-110 group-hover:rotate-3 flex items-center justify-center text-2xl font-display font-black text-aspada-navy border-4 border-white"
         >
           {initials}
         </div>
@@ -72,7 +72,7 @@
 
         <div class="flex items-center gap-3">
           <div class="flex text-aspada-gold gap-0.5">
-            {#each Array(5) as _, i}
+            {#each Array(5) as _, i (i)}
               <div
                 class={i < rating
                   ? 'i-lucide-star w-4 h-4 fill-current'
@@ -85,7 +85,7 @@
     </div>
 
     <!-- Quote Content -->
-    <div class="relative flex-grow mb-10">
+    <div class="relative grow mb-10">
       <div
         class="absolute -top-10 -left-6 text-8xl text-aspada-gold/10 font-serif italic select-none"
       >
@@ -94,6 +94,7 @@
       <p
         class="font-sans text-slate-600 font-medium italic relative z-10 leading-relaxed text-xl line-clamp-5 group-hover:text-aspada-navy transition-colors duration-500"
       >
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -- CMS-authored testimonial markdown rendered via marked -->
         {@html marked.parse(testimonial.content || '')}
       </p>
     </div>
@@ -103,9 +104,9 @@
       class="mt-auto pt-8 border-t border-slate-100/80 flex justify-between items-end group/footer"
     >
       <div class="flex flex-col gap-1">
-        <span class="text-[10px] font-black uppercase tracking-[0.2em] text-aspada-gold/60"
-          >Success Story</span
-        >
+        <span class="text-[10px] font-black uppercase tracking-[0.2em] text-aspada-gold/60">
+          Success Story
+        </span>
         <span
           class="text-sm font-black text-aspada-navy flex items-center gap-2 group-hover:gap-3 transition-all duration-300"
         >
@@ -122,7 +123,7 @@
         ></div>
 
         <div
-          class="relative w-14 h-14 rounded-2xl bg-aspada-navy flex items-center justify-center text-aspada-cream transition-all duration-700 group-hover:bg-aspada-gold group-hover:rounded-[1.5rem] group-hover:rotate-6 group-hover:shadow-[0_10px_30px_-5px_#D4AF37]"
+          class="relative w-14 h-14 rounded-2xl bg-aspada-navy flex items-center justify-center text-aspada-cream transition-all duration-700 group-hover:bg-aspada-gold group-hover:rounded-3xl group-hover:rotate-6 group-hover:shadow-[0_10px_30px_-5px_#D4AF37]"
         >
           <div class="i-lucide-arrow-right w-7 h-7"></div>
         </div>

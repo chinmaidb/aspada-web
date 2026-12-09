@@ -1,28 +1,18 @@
 {
-  "extends": "astro/tsconfigs/strict",
+  "extends": "$app/tsconfig",
+  "include": ["src", "test", "*"],
+  "exclude": ["src/service-worker"],
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "bundler",
     "lib": ["DOM", "ES2022"],
-    "isolatedModules": true,
-    "skipLibCheck": true,
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true,
-    "incremental": true,
-    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.tsbuildinfo",
-    "types": ["astro/client"],
-    "paths": {
-      "@/*": ["./src/*"],
-      "$components/*": ["./src/components/*"],
-      "$lib/*": ["./src/lib/*"],
-      "$types/*": ["./src/types/*"],
-      "$layouts/*": ["./src/layouts/*"]
-    }
-  },
-  "include": [".astro/types.d.ts", "src/**/*", "src/env.d.ts"],
-  "exclude": ["dist", "node_modules"]
+    "skipLibCheck": true,
+    "strict": true
+  }
 }

@@ -104,7 +104,7 @@
     </div>
 
     <div class="space-y-2 max-h-[60vh] overflow-auto">
-      {#each socials as s}
+      {#each socials as s (s.id)}
         <div
           class="p-3 rounded-lg cursor-pointer flex justify-between items-center hover:bg-slate-50 transition-all"
           class:bg-slate-100={selectedId === s.id}

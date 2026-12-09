@@ -47,9 +47,9 @@
 <div class="space-y-3">
   <div class="flex justify-between items-center px-1">
     <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">{label}</span>
-    <span class="text-[10px] font-black text-aspada-navy/40 uppercase tracking-widest"
-      >{attachmentIds.length} / {maxFiles} Capacity</span
-    >
+    <span class="text-[10px] font-black text-aspada-navy/40 uppercase tracking-widest">
+      {attachmentIds.length} / {maxFiles} Capacity
+    </span>
   </div>
 
   {#if canUpload}
@@ -77,9 +77,9 @@
               {selectedFiles.length} file(s) staged
             </p>
             <div class="flex flex-wrap justify-center gap-1.5 mt-2">
-              {#each selectedFiles as file}
+              {#each selectedFiles as file (file)}
                 <div
-                  class="px-3 py-1 bg-white border border-slate-100 rounded-full text-[10px] font-bold text-slate-500 shadow-sm max-w-[150px] truncate"
+                  class="px-3 py-1 bg-white border border-slate-100 rounded-full text-[10px] font-bold text-slate-500 shadow-sm max-w-37.5 truncate"
                 >
                   {file.name}
                 </div>

@@ -20,12 +20,19 @@
     user?: any
   }>()
 
-  if (token) {
-    pb.authStore.save(token, user)
-  }
+  $effect(() => {
+    if (token) {
+      pb.authStore.save(token, user)
+    }
+  })
 
-  let leads = $state<LeadsResponse[]>(initialLeads)
-  let loading = $state(initialLeads.length === 0)
+  let leads = $state<LeadsResponse[]>([])
+  let loading = $state(true)
+
+  $effect(() => {
+    leads = initialLeads
+    loading = initialLeads.length === 0
+  })
   let searchTerm = $state('')
   let statusFilter = $state<string>('All')
   let selectedLeadId = $state<string | null>(null)

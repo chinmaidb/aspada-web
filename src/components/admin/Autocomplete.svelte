@@ -54,13 +54,13 @@
   {/if}
 
   <div
-    class="bg-white border focus-within:ring-2 focus-within:ring-aspada-gold/50 focus-within:border-aspada-gold border-slate-300 rounded-xl p-2 min-h-[46px] flex flex-wrap gap-2 items-center cursor-text transition-all"
+    class="bg-white border focus-within:ring-2 focus-within:ring-aspada-gold/50 focus-within:border-aspada-gold border-slate-300 rounded-xl p-2 min-h-11.5 flex flex-wrap gap-2 items-center cursor-text transition-all"
     role="button"
     tabindex="0"
     onclick={() => (isOpen = true)}
     onkeydown={(e) => e.key === 'Enter' && (isOpen = !isOpen)}
   >
-    {#each selectedItems as item}
+    {#each selectedItems as item (item.id)}
       <span
         class="bg-aspada-silver/30 text-aspada-navy text-xs font-semibold px-2 py-1 rounded-full flex items-center gap-1 border border-aspada-steel/90 group"
       >
@@ -92,7 +92,7 @@
       type="text"
       bind:value={search}
       {placeholder}
-      class="bg-transparent border-none outline-none text-sm flex-1 min-w-[60px]"
+      class="bg-transparent border-none outline-none text-sm flex-1 min-w-15"
       onfocus={() => (isOpen = true)}
     />
   </div>
@@ -102,7 +102,7 @@
       class="absolute left-0 mt-2 w-full bg-white rounded-xl shadow-xl border z-50 max-h-60 overflow-auto overflow-x-hidden"
     >
       {#if filteredOptions.length > 0}
-        {#each filteredOptions as opt}
+        {#each filteredOptions as opt (opt.id)}
           <button
             class="w-full text-left px-4 py-2 text-sm hover:bg-slate-50 flex items-center justify-between group {selected.includes(
               opt.id

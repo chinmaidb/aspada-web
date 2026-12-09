@@ -1,23 +1,15 @@
+import { PUBLIC_PB_URL } from '$app/env/public'
 import PocketBase from 'pocketbase'
 import type { TypedPocketBase } from '../types/pocketbase-types'
 
-// Resolve URL at runtime (Node SSR first)
 function getPbUrl(): string {
-  // 1. Runtime (Node SSR)
-  if (typeof process !== 'undefined' && process.env.PUBLIC_PB_URL) {
-    return process.env.PUBLIC_PB_URL
+  if (PUBLIC_PB_URL) {
+    return PUBLIC_PB_URL
   }
 
-  // 2. Build-time (Astro/Vite)
-  if (import.meta.env?.PUBLIC_PB_URL) {
-    return import.meta.env.PUBLIC_PB_URL
-  }
-
-  // 3. Local fallback
   return 'http://127.0.0.1:8090'
 }
 
-// Factory: create a fresh instance per request
 export function createPB(cookie?: string): TypedPocketBase {
   const pb = new PocketBase(getPbUrl()) as TypedPocketBase
 
@@ -30,4 +22,4 @@ export function createPB(cookie?: string): TypedPocketBase {
 
 const pb = new PocketBase(getPbUrl()) as TypedPocketBase
 
-export default pb;
+export default pb

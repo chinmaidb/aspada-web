@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { actions } from 'astro:actions'
-
   // Svelte 5 Props & State
   let { projectTitle = 'General Inquiry', isModal = false } = $props<{
     projectTitle?: string
@@ -25,21 +23,29 @@
     e.preventDefault()
     status = 'sending'
 
-    const { data, error } = await actions.submitContact({
-      fullName,
-      contactEmail,
-      contactNo,
-      interest: `Project: ${projectTitle} | Message: ${message}`,
-    })
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName,
+          contactEmail,
+          contactNo,
+          interest: `Project: ${projectTitle} | Message: ${message}`,
+        }),
+      })
 
-    if (error) {
+      if (!res.ok) {
+        status = 'error'
+      } else {
+        status = 'success'
+        fullName = ''
+        contactEmail = ''
+        contactNo = ''
+        message = ''
+      }
+    } catch {
       status = 'error'
-    } else {
-      status = 'success'
-      fullName = ''
-      contactEmail = ''
-      contactNo = ''
-      message = ''
     }
   }
 </script>

@@ -1,6 +1,7 @@
 <script lang="ts">
-  import pb from '../../lib/pb'
+  import { PUBLIC_COMPANY_NAME } from '$app/env/public'
   import toast from 'svelte-french-toast'
+  import pb from '../../lib/pb'
   import { Collections, type CompaniesRecord } from '../../types/pocketbase-types'
 
   let loading = $state(false)
@@ -30,7 +31,7 @@
       loading = true
       const list = await pb
         .collection(Collections.Companies)
-        .getFirstListItem("companyName = '" + import.meta.env.PUBLIC_COMPANY_NAME + "'")
+        .getFirstListItem("companyName = '" + (PUBLIC_COMPANY_NAME || 'Aspada') + "'")
       if (list) {
         record = list as unknown as CompaniesRecord
         syncForm()
@@ -146,8 +147,9 @@
             <label class="block">
               <span
                 class="text-xs font-black uppercase tracking-widest text-slate-500 mb-2 block ml-1"
-                >Company Name</span
               >
+                Company Name
+              </span>
               <input
                 bind:value={companyName}
                 class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-aspada-gold/50 outline-none transition-all font-bold text-aspada-navy"
@@ -160,8 +162,9 @@
           <label class="block">
             <span
               class="text-xs font-black uppercase tracking-widest text-slate-500 mb-2 block ml-1"
-              >Main Email</span
             >
+              Main Email
+            </span>
             <div class="relative group">
               <span
                 class="absolute left-4 top-1/2 -translate-y-1/2 i-lucide-mail text-slate-400 group-focus-within:text-aspada-gold transition-colors"
@@ -179,8 +182,9 @@
           <label class="block">
             <span
               class="text-xs font-black uppercase tracking-widest text-slate-500 mb-2 block ml-1"
-              >Address</span
             >
+              Address
+            </span>
             <input
               bind:value={addressLine1}
               class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-aspada-gold/50 outline-none transition-all font-bold text-aspada-navy"
@@ -190,8 +194,9 @@
           <label class="block">
             <span
               class="text-xs font-black uppercase tracking-widest text-slate-500 mb-2 block ml-1"
-              >City</span
             >
+              City
+            </span>
             <input
               bind:value={city}
               class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-aspada-gold/50 outline-none transition-all font-bold text-aspada-navy"
@@ -201,8 +206,9 @@
           <label class="block">
             <span
               class="text-xs font-black uppercase tracking-widest text-slate-500 mb-2 block ml-1"
-              >State</span
             >
+              State
+            </span>
             <input
               bind:value={state}
               class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-aspada-gold/50 outline-none transition-all font-bold text-aspada-navy"
@@ -212,8 +218,9 @@
           <label class="block">
             <span
               class="text-xs font-black uppercase tracking-widest text-slate-500 mb-2 block ml-1"
-              >Pincode</span
             >
+              Pincode
+            </span>
             <input
               bind:value={pincode}
               class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-aspada-gold/50 outline-none transition-all font-bold text-aspada-navy"
@@ -231,7 +238,7 @@
             <div
               class="relative flex items-center bg-slate-50 border border-slate-200 rounded-2xl transition-all duration-300
               focus-within:ring-4 focus-within:ring-aspada-gold/10 focus-within:border-aspada-gold/30
-              focus-within:bg-white focus-within:-translate-y-[1px] focus-within:shadow-xl"
+              focus-within:bg-white focus-within:-translate-y-px focus-within:shadow-xl"
             >
               <span
                 class="ml-4 i-lucide-phone text-slate-400 group-focus-within:text-aspada-gold transition-colors text-lg"
@@ -269,7 +276,7 @@
             <div
               class="relative flex items-center bg-slate-50 border border-slate-200 rounded-2xl transition-all duration-300
               focus-within:ring-4 focus-within:ring-aspada-gold/10 focus-within:border-aspada-gold/30
-              focus-within:bg-white focus-within:-translate-y-[1px] focus-within:shadow-xl"
+              focus-within:bg-white focus-within:-translate-y-px focus-within:shadow-xl"
             >
               <span
                 class="ml-4 i-lucide-phone text-slate-400 group-focus-within:text-aspada-gold transition-colors text-lg"
@@ -307,7 +314,7 @@
             <div
               class="relative flex items-center bg-slate-50 border border-slate-200 rounded-2xl transition-all duration-300
               focus-within:ring-4 focus-within:ring-aspada-gold/10 focus-within:border-aspada-gold/30
-              focus-within:bg-white focus-within:-translate-y-[1px] focus-within:shadow-xl"
+              focus-within:bg-white focus-within:-translate-y-px focus-within:shadow-xl"
             >
               <span
                 class="ml-4 i-lucide-phone text-slate-400 group-focus-within:text-aspada-gold transition-colors text-lg"
@@ -344,8 +351,9 @@
               <label class="block">
                 <span
                   class="text-xs font-black uppercase tracking-widest text-slate-500 mb-2 block ml-1"
-                  >Facebook URL</span
                 >
+                  Facebook URL
+                </span>
                 <div class="relative group">
                   <span
                     class="absolute left-4 top-1/2 -translate-y-1/2 i-lucide-facebook text-slate-400 group-focus-within:text-aspada-gold transition-colors"
@@ -361,8 +369,9 @@
               <label class="block">
                 <span
                   class="text-xs font-black uppercase tracking-widest text-slate-500 mb-2 block ml-1"
-                  >Instagram URL</span
                 >
+                  Instagram URL
+                </span>
                 <div class="relative group">
                   <span
                     class="absolute left-4 top-1/2 -translate-y-1/2 i-lucide-instagram text-slate-400 group-focus-within:text-aspada-gold transition-colors"
@@ -378,8 +387,9 @@
               <label class="block">
                 <span
                   class="text-xs font-black uppercase tracking-widest text-slate-500 mb-2 block ml-1"
-                  >YouTube URL</span
                 >
+                  YouTube URL
+                </span>
                 <div class="relative group">
                   <span
                     class="absolute left-4 top-1/2 -translate-y-1/2 i-lucide-youtube text-slate-400 group-focus-within:text-aspada-gold transition-colors"

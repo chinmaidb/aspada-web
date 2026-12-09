@@ -107,7 +107,7 @@
         <span class="i-lucide-chevron-right text-slate-300 text-xs shrink-0"></span>
         <button
           onclick={() => backTo('parentProcesses')}
-          class="text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap transition-colors max-w-[150px] truncate
+          class="text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap transition-colors max-w-37.5 truncate
           {mobileView === 'parentProcesses'
             ? 'bg-aspada-navy text-white shadow-md'
             : 'bg-slate-100 text-slate-500'}"
@@ -120,7 +120,7 @@
         <span class="i-lucide-chevron-right text-slate-300 text-xs shrink-0"></span>
         <button
           onclick={() => backTo('steps')}
-          class="text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap transition-colors max-w-[150px] truncate
+          class="text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap transition-colors max-w-37.5 truncate
           {mobileView === 'steps'
             ? 'bg-aspada-navy text-white shadow-md'
             : 'bg-slate-100 text-slate-500'}"
@@ -132,7 +132,7 @@
       {#if selectedStepId}
         <span class="i-lucide-chevron-right text-slate-300 text-xs shrink-0"></span>
         <div
-          class="text-xs font-bold px-3 py-1.5 rounded-full bg-aspada-navy text-white shadow-md whitespace-nowrap max-w-[150px] truncate"
+          class="text-xs font-bold px-3 py-1.5 rounded-full bg-aspada-navy text-white shadow-md whitespace-nowrap max-w-37.5 truncate"
         >
           {activeStepTitle}
         </div>
@@ -155,7 +155,7 @@
     <div class="h-[85vh] p-1">
       <ProcessFlow
         ventureId={selectedVentureId}
-        onStepSelect={(id, title) => {
+        onStepSelect={(id: string | null, title: string) => {
           // If we click a node in the flow, we want to select it in the dashboard.
           // We need to know if this ID is a parent or a child.
           // For now, let's assume if it has no parent in the database it's a group,
@@ -165,7 +165,9 @@
             selectedStepId = id
             activeStepTitle = title
           } else {
-            handleParentProcessSelect(id, title)
+            if (id !== null) {
+              handleParentProcessSelect(id, title)
+            }
           }
           showFlowModal = false
         }}
@@ -183,19 +185,5 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #e2e8f0;
-    border-radius: 10px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #cbd5e1;
   }
 </style>

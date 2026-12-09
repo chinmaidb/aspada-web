@@ -1,0 +1,101 @@
+<script lang="ts">
+  import pb from '$lib/pb'
+  import type { PostsResponse } from '$types/pocketbase-types'
+  import type { PostInfoExpand } from '$types/index'
+
+  interface Props {
+    post: PostsResponse<PostInfoExpand>
+  }
+
+  let { post }: Props = $props()
+
+  const fileURL = $derived(
+    post.expand?.featuredImage
+      ? pb.files.getURL(post.expand.featuredImage, String(post.expand.featuredImage.attachment))
+      : ''
+  )
+
+  function formatDate(dateString: string) {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    })
+  }
+
+  function getExcerpt(content: string) {
+    return content.replace(/<[^>]*>?/gm, '').slice(0, 150) + '...'
+  }
+</script>
+
+<a
+  href={`/blog/${post.id}`}
+  class="block group relative overflow-hidden rounded-3xl bg-white hover:shadow-xl transition-all duration-300 border border-slate-100 flex flex-col h-full"
+>
+  <!-- Image Section (or Gradient Fallback) -->
+  <div class="aspect-[16/9] overflow-hidden bg-slate-100 relative">
+    {#if post.featuredImage}
+      <img
+        src={fileURL}
+        alt={post.title}
+        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+        loading="lazy"
+        decoding="async"
+      />
+    {:else}
+      <div
+        class="w-full h-full bg-gradient-to-br from-aspada-navy/5 to-aspada-navy/10 group-hover:from-aspada-navy/10 group-hover:to-aspada-navy/20 transition-colors flex items-center justify-center"
+      >
+        <span class="text-4xl opacity-10">aspada</span>
+      </div>
+    {/if}
+
+    <!-- Date Badge -->
+    <div
+      class="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full border border-white/20 shadow-sm"
+    >
+      <span class="text-xs font-bold text-aspada-navy tracking-wide uppercase">
+        {formatDate(post.created)}
+      </span>
+    </div>
+  </div>
+
+  <!-- Content Section -->
+  <div class="p-8 flex-1 flex flex-col">
+    {#if post.expand?.category && post.expand.category.length > 0}
+      <div class="flex flex-wrap gap-2 mb-4">
+        {#each post.expand.category.slice(0, 3) as tag (tag.id ?? tag.title)}
+          <span class="text-[#d4af37] text-xs font-bold tracking-[0.1em] uppercase">
+            #{tag.title}
+          </span>
+        {/each}
+      </div>
+    {/if}
+
+    <div class="flex-1">
+      <h3
+        class="text-2xl font-bold text-aspada-navy mb-3 group-hover:text-aspada-steel transition-colors line-clamp-2"
+      >
+        {post.title}
+      </h3>
+
+      <p class="text-slate-600 mb-6 line-clamp-3 leading-relaxed">
+        {getExcerpt(post.content)}
+      </p>
+    </div>
+
+    <div class="flex justify-between items-center pt-6 border-t border-slate-100">
+      <span
+        class="text-sm font-semibold text-aspada-navy group-hover:text-aspada-steel transition-colors"
+      >
+        Read Article
+      </span>
+      <div
+        class="h-8 w-8 rounded-full border border-slate-200 flex items-center justify-center group-hover:border-aspada-steel group-hover:bg-aspada-steel transition-all"
+      >
+        <span class="i-lucide-arrow-right text-slate-400 group-hover:text-white block text-lg"
+        ></span>
+      </div>
+    </div>
+  </div>
+</a>
