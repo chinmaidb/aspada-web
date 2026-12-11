@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Navbar from '$components/Navbar.svelte'
+  import { Navbar } from '$features/shared'
   import type { PageData } from './$types'
 
   let { data }: { data: PageData } = $props()

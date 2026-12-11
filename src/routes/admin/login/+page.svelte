@@ -1,5 +1,5 @@
 <script lang="ts">
-  import LoginForm from '$components/admin/LoginForm.svelte'
+  import { LoginForm } from '$features/admin'
 </script>
 
 <svelte:head>

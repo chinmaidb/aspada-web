@@ -1,5 +1,5 @@
 <script lang="ts">
-  import SocialsManager from '$components/admin/SocialsManager.svelte'
+  import { SocialsManager } from '$features/admin'
 </script>
 
 <svelte:head>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import CompanyProfileManager from '$components/admin/CompanyProfileManager.svelte'
+  import { CompanyProfileManager } from '$features/admin'
 </script>
 
 <svelte:head>

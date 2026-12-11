@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit'
 import { sequence, type Handle } from '@sveltejs/kit/hooks'
 import { createPB } from '$lib/pb'
-import { UsersFeatureOptions } from '$types/pocketbase-types'
+import { UsersFeatureOptions, UsersRoleOptions } from '$types/pocketbase-types'
 
 const logHandle: Handle = async ({ event, resolve }) => {
   const method = event.request.method
@@ -63,8 +63,14 @@ const authHandle: Handle = async ({ event, resolve }) => {
     { path: '/admin/stats', feature: UsersFeatureOptions.website },
     { path: '/admin/blog', feature: UsersFeatureOptions.blog },
     { path: '/admin/dms', feature: UsersFeatureOptions.dms },
+    { path: '/admin/tasks', feature: UsersFeatureOptions.tms },
+    { path: '/admin/finance', feature: UsersFeatureOptions.vms },
     { path: '/crm', feature: UsersFeatureOptions.crm },
   ]
+
+  if (pathname.startsWith('/admin/agents') && user?.role !== UsersRoleOptions.admin) {
+    throw redirect(302, '/admin')
+  }
 
   for (const route of featureRouteMap) {
     if (pathname.startsWith(route.path)) {

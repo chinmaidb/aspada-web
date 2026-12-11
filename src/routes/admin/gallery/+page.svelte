@@ -1,5 +1,5 @@
 <script lang="ts">
-  import GalleryManager from '$components/admin/GalleryManager.svelte'
+  import { GalleryManager } from '$features/admin'
 </script>
 
 <svelte:head>

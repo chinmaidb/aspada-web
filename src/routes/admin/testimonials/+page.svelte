@@ -1,5 +1,5 @@
 <script lang="ts">
-  import TestimonialManager from '$components/admin/TestimonialManager.svelte'
+  import { TestimonialManager } from '$features/admin'
 </script>
 
 <svelte:head>

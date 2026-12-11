@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { UsersFeatureOptions } from '$types/pocketbase-types'
+  import { UsersFeatureOptions, UsersRoleOptions } from '$types/pocketbase-types'
   import type { PageData } from './$types'
 
   let { data }: { data: PageData } = $props()
@@ -9,6 +9,9 @@
   const hasCms = $derived(features.includes(UsersFeatureOptions.blog))
   const hasCrm = $derived(features.includes(UsersFeatureOptions.crm))
   const hasDms = $derived(features.includes(UsersFeatureOptions.dms))
+  const hasTms = $derived(features.includes(UsersFeatureOptions.tms))
+  const hasVms = $derived(features.includes(UsersFeatureOptions.vms))
+  const isAdmin = $derived(data.user?.role === UsersRoleOptions.admin)
 </script>
 
 <svelte:head>
@@ -102,9 +105,7 @@
         class="group bg-white rounded-3xl p-8 border border-slate-200 shadow-lg hover:shadow-xl transition"
       >
         <h2 class="text-xl font-bold text-aspada-navy group-hover:text-aspada-gold">CRM</h2>
-        <p class="mt-2 text-aspada-steel">
-          Manage leads, agents, and track pipeline activities.
-        </p>
+        <p class="mt-2 text-aspada-steel">Manage leads, agents, and track pipeline activities.</p>
       </a>
     {/if}
 
@@ -115,6 +116,46 @@
       >
         <h2 class="text-xl font-bold text-aspada-navy group-hover:text-aspada-gold">DMS</h2>
         <p class="mt-2 text-aspada-steel">Manage documents and process workflows.</p>
+      </a>
+    {/if}
+
+    {#if hasTms}
+      <a
+        href="/admin/tasks"
+        class="group bg-white rounded-3xl p-8 border border-slate-200 shadow-lg hover:shadow-xl transition"
+      >
+        <h2 class="text-xl font-bold text-aspada-navy group-hover:text-aspada-gold">Tasks (TMS)</h2>
+        <p class="mt-2 text-aspada-steel">
+          Track assigned tasks, deadlines, and workflow progress.
+        </p>
+      </a>
+    {/if}
+
+    {#if hasVms}
+      <a
+        href="/admin/finance"
+        class="group bg-white rounded-3xl p-8 border border-slate-200 shadow-lg hover:shadow-xl transition"
+      >
+        <h2 class="text-xl font-bold text-aspada-navy group-hover:text-aspada-gold">
+          Finance & Vouchers
+        </h2>
+        <p class="mt-2 text-aspada-steel">
+          Manage receipts, payments, multi-line vouchers, customers, and suppliers.
+        </p>
+      </a>
+    {/if}
+
+    {#if isAdmin}
+      <a
+        href="/admin/agents"
+        class="group bg-white rounded-3xl p-8 border border-slate-200 shadow-lg hover:shadow-xl transition"
+      >
+        <h2 class="text-xl font-bold text-aspada-navy group-hover:text-aspada-gold">
+          Operational Agents
+        </h2>
+        <p class="mt-2 text-aspada-steel">
+          Associate staff authentication accounts with operational agent profiles.
+        </p>
       </a>
     {/if}
   </div>

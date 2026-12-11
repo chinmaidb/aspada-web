@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Footer from '$components/Footer.svelte'
-  import Navbar from '$components/Navbar.svelte'
+  import { Footer } from '$features/shared'
+  import { Navbar } from '$features/shared'
   import pb from '$lib/pb'
   import type { PageData } from './$types'
 

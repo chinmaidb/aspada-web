@@ -1,13 +1,9 @@
 <script lang="ts">
-  import ActionDock from '$components/ActionDock.svelte'
-  import Address from '$components/Address.svelte'
-  import Footer from '$components/Footer.svelte'
-  import Hero from '$components/Hero.svelte'
-  import Navbar from '$components/Navbar.svelte'
-  import ProjectCategory from '$components/ProjectCategory.svelte'
-  import ProjectGallery from '$components/ProjectGallery.svelte'
-  import StatsSection from '$components/StatsSection.svelte'
-  import Testimonials from '$components/Testimonials.svelte'
+  import { ActionDock, Footer, LazyLoad, Navbar } from '$features/shared'
+  import { Hero, StatsSection } from '$features/home'
+  import { loadAddress } from '$features/home/lazy'
+  import { loadProjectCategory, loadProjectGallery } from '$features/projects/lazy'
+  import { loadTestimonials } from '$features/testimonials/lazy'
   import type { PageData } from './$types'
 
   let { data }: { data: PageData } = $props()
@@ -32,13 +28,17 @@
   <Hero projects={data.projects} durationPerImage={5000} />
   <StatsSection stats={data.stats} />
   <section class="py-16 px-4 sm:py-24 sm:px-6">
-    <ProjectGallery projects={data.projects} />
-    <ProjectCategory />
+    <LazyLoad loader={loadProjectGallery} props={{ projects: data.projects }} minHeight="420px" />
+    <LazyLoad loader={loadProjectCategory} minHeight="320px" />
   </section>
   <section class="py-6 px-4 sm:py-8 sm:px-6">
-    <Testimonials testimonials={data.testimonials} />
+    <LazyLoad
+      loader={loadTestimonials}
+      props={{ testimonials: data.testimonials }}
+      minHeight="360px"
+    />
   </section>
-  <Address {mapsUrl} />
+  <LazyLoad loader={loadAddress} props={{ mapsUrl }} minHeight="420px" />
 </main>
 
 {#if data.companyProfile}

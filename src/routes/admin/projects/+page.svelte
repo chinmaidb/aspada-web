@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ProjectManager from '$components/admin/ProjectManager.svelte'
+  import { ProjectManager } from '$features/admin'
 </script>
 
 <svelte:head>

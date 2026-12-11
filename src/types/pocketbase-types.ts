@@ -5,29 +5,40 @@
 import type PocketBase from 'pocketbase'
 import type { RecordService } from 'pocketbase'
 
-export enum Collections {
-	Authorigins = "_authOrigins",
-	Externalauths = "_externalAuths",
-	Mfas = "_mfas",
-	Otps = "_otps",
-	Superusers = "_superusers",
-	Agents = "agents",
-	Attachments = "attachments",
-	ChatCache = "chat_cache",
-	ChatLogs = "chat_logs",
-	Companies = "companies",
-	Documents = "documents",
-	LeadActivities = "leadActivities",
-	Leads = "leads",
-	Metadata = "metadata",
-	Posts = "posts",
-	Processes = "processes",
-	Projects = "projects",
-	Socials = "socials",
-	Testimonials = "testimonials",
-	Users = "users",
-	Ventures = "ventures",
-}
+export const Collections = {
+	Authorigins: "_authOrigins",
+	Externalauths: "_externalAuths",
+	Mfas: "_mfas",
+	Otps: "_otps",
+	Superusers: "_superusers",
+	Agents: "agents",
+	Attachments: "attachments",
+	ChatCache: "chat_cache",
+	ChatLogs: "chat_logs",
+	Companies: "companies",
+	Documents: "documents",
+	LeadActivities: "leadActivities",
+	Leads: "leads",
+	Metadata: "metadata",
+	Parties: "parties",
+	Posts: "posts",
+	Processes: "processes",
+	Projects: "projects",
+	Socials: "socials",
+	TaskActivities: "task_activities",
+	TaskAssignees: "task_assignees",
+	TaskChecklists: "task_checklists",
+	TaskComments: "task_comments",
+	TaskLabels: "task_labels",
+	TaskWatchers: "task_watchers",
+	Tasks: "tasks",
+	Testimonials: "testimonials",
+	Users: "users",
+	Ventures: "ventures",
+	VoucherItems: "voucher_items",
+	Vouchers: "vouchers",
+} as const
+export type Collections = typeof Collections[keyof typeof Collections]
 
 // Alias types for improved usability
 export type IsoDateString = string
@@ -112,11 +123,12 @@ export type SuperusersRecord = {
 	verified?: boolean
 }
 
-export enum AgentsRoleOptions {
-	"Admin" = "Admin",
-	"Agent" = "Agent",
-	"Manager" = "Manager",
-}
+export const AgentsRoleOptions = {
+	"Admin": "Admin",
+	"Agent": "Agent",
+	"Manager": "Manager",
+} as const
+export type AgentsRoleOptions = typeof AgentsRoleOptions[keyof typeof AgentsRoleOptions]
 export type AgentsRecord = {
 	contactPhone: string
 	created: IsoAutoDateString
@@ -149,10 +161,11 @@ export type ChatCacheRecord<Tembedding = unknown> = {
 	updated: IsoAutoDateString
 }
 
-export enum ChatLogsRoleOptions {
-	"user" = "user",
-	"model" = "model",
-}
+export const ChatLogsRoleOptions = {
+	"user": "user",
+	"model": "model",
+} as const
+export type ChatLogsRoleOptions = typeof ChatLogsRoleOptions[keyof typeof ChatLogsRoleOptions]
 export type ChatLogsRecord<Tmetadata = unknown> = {
 	content?: string
 	created: IsoAutoDateString
@@ -191,13 +204,14 @@ export type DocumentsRecord = {
 	updated: IsoAutoDateString
 }
 
-export enum LeadActivitiesContactTypeOptions {
-	"Call" = "Call",
-	"Whatsapp" = "Whatsapp",
-	"Email" = "Email",
-	"Site Visit" = "Site Visit",
-	"Note" = "Note",
-}
+export const LeadActivitiesContactTypeOptions = {
+	"Call": "Call",
+	"Whatsapp": "Whatsapp",
+	"Email": "Email",
+	"Site Visit": "Site Visit",
+	"Note": "Note",
+} as const
+export type LeadActivitiesContactTypeOptions = typeof LeadActivitiesContactTypeOptions[keyof typeof LeadActivitiesContactTypeOptions]
 export type LeadActivitiesRecord = {
 	completedAt?: string
 	contactType?: LeadActivitiesContactTypeOptions
@@ -210,25 +224,27 @@ export type LeadActivitiesRecord = {
 	updated: IsoAutoDateString
 }
 
-export enum LeadsStatusOptions {
-	"New" = "New",
-	"Contacted" = "Contacted",
-	"Qualified" = "Qualified",
-	"Site Visit" = "Site Visit",
-	"Negotiation" = "Negotiation",
-	"Closed" = "Closed",
-	"Lost" = "Lost",
-}
+export const LeadsStatusOptions = {
+	"New": "New",
+	"Contacted": "Contacted",
+	"Qualified": "Qualified",
+	"Site Visit": "Site Visit",
+	"Negotiation": "Negotiation",
+	"Closed": "Closed",
+	"Lost": "Lost",
+} as const
+export type LeadsStatusOptions = typeof LeadsStatusOptions[keyof typeof LeadsStatusOptions]
 
-export enum LeadsSourceOptions {
-	"aspadaChat" = "aspadaChat",
-	"aspadaForms" = "aspadaForms",
-	"website" = "website",
-	"referral" = "referral",
-	"portal" = "portal",
-	"ads" = "ads",
-	"walkin" = "walkin",
-}
+export const LeadsSourceOptions = {
+	"aspadaChat": "aspadaChat",
+	"aspadaForms": "aspadaForms",
+	"website": "website",
+	"referral": "referral",
+	"portal": "portal",
+	"ads": "ads",
+	"walkin": "walkin",
+} as const
+export type LeadsSourceOptions = typeof LeadsSourceOptions[keyof typeof LeadsSourceOptions]
 export type LeadsRecord = {
 	assignedAgent?: RecordIdString
 	budgetMax?: number
@@ -245,15 +261,16 @@ export type LeadsRecord = {
 	updated: IsoAutoDateString
 }
 
-export enum MetadataCategoryTypeOptions {
-	"amenity" = "amenity",
-	"postCategory" = "postCategory",
-	"tag" = "tag",
-	"specification" = "specification",
-	"statsSettings" = "statsSettings",
-	"contactSettings" = "contactSettings",
-	"gallery" = "gallery",
-}
+export const MetadataCategoryTypeOptions = {
+	"amenity": "amenity",
+	"postCategory": "postCategory",
+	"tag": "tag",
+	"specification": "specification",
+	"statsSettings": "statsSettings",
+	"contactSettings": "contactSettings",
+	"gallery": "gallery",
+} as const
+export type MetadataCategoryTypeOptions = typeof MetadataCategoryTypeOptions[keyof typeof MetadataCategoryTypeOptions]
 export type MetadataRecord = {
 	attachments?: RecordIdString[]
 	categoryType?: MetadataCategoryTypeOptions
@@ -263,10 +280,43 @@ export type MetadataRecord = {
 	title: string
 }
 
-export enum PostsIsPublishedOptions {
-	"draft" = "draft",
-	"published" = "published",
+export const PartiesKindOptions = {
+	"customer": "customer",
+	"supplier": "supplier",
+} as const
+export type PartiesKindOptions = typeof PartiesKindOptions[keyof typeof PartiesKindOptions]
+export type PartiesRecord = {
+	addressLine1?: string
+	addressLine2?: string
+	city?: string
+	contactPerson?: string
+	country?: string
+	created: IsoAutoDateString
+	createdBy?: RecordIdString
+	email?: string
+	/** Optional GSTIN. Validate format and uniqueness in backend if supplied. */
+	gstin?: string
+	id: string
+	/** Inactive parties should not be selectable for new vouchers. */
+	isActive?: boolean
+	/** Determines which voucher type can reference this party. */
+	kind: PartiesKindOptions
+	/** Customer or supplier legal/business name. */
+	name: string
+	notes?: string
+	/** Optional PAN. Validate format in backend if supplied. */
+	pan?: string
+	phone?: string
+	pincode?: string
+	state?: string
+	updated: IsoAutoDateString
 }
+
+export const PostsIsPublishedOptions = {
+	"draft": "draft",
+	"published": "published",
+} as const
+export type PostsIsPublishedOptions = typeof PostsIsPublishedOptions[keyof typeof PostsIsPublishedOptions]
 export type PostsRecord = {
 	category?: RecordIdString[]
 	content?: HTMLString
@@ -278,12 +328,13 @@ export type PostsRecord = {
 	updated: IsoAutoDateString
 }
 
-export enum ProcessesStatusOptions {
-	"todo" = "todo",
-	"in_progress" = "in_progress",
-	"review" = "review",
-	"done" = "done",
-}
+export const ProcessesStatusOptions = {
+	"todo": "todo",
+	"in_progress": "in_progress",
+	"review": "review",
+	"done": "done",
+} as const
+export type ProcessesStatusOptions = typeof ProcessesStatusOptions[keyof typeof ProcessesStatusOptions]
 export type ProcessesRecord = {
 	created: IsoAutoDateString
 	id: string
@@ -295,17 +346,19 @@ export type ProcessesRecord = {
 	updated: IsoAutoDateString
 }
 
-export enum ProjectsCategoryOptions {
-	"residential" = "residential",
-	"commercial" = "commercial",
-	"plots" = "plots",
-}
+export const ProjectsCategoryOptions = {
+	"residential": "residential",
+	"commercial": "commercial",
+	"plots": "plots",
+} as const
+export type ProjectsCategoryOptions = typeof ProjectsCategoryOptions[keyof typeof ProjectsCategoryOptions]
 
-export enum ProjectsStatusOptions {
-	"upcoming" = "upcoming",
-	"completed" = "completed",
-	"ongoing" = "ongoing",
-}
+export const ProjectsStatusOptions = {
+	"upcoming": "upcoming",
+	"completed": "completed",
+	"ongoing": "ongoing",
+} as const
+export type ProjectsStatusOptions = typeof ProjectsStatusOptions[keyof typeof ProjectsStatusOptions]
 export type ProjectsRecord = {
 	addressLine1?: string
 	brochure?: RecordIdString
@@ -328,11 +381,12 @@ export type ProjectsRecord = {
 	updated: IsoAutoDateString
 }
 
-export enum SocialsShareUrlTypeOptions {
-	"instagram" = "instagram",
-	"facebook" = "facebook",
-	"youtube" = "youtube",
-}
+export const SocialsShareUrlTypeOptions = {
+	"instagram": "instagram",
+	"facebook": "facebook",
+	"youtube": "youtube",
+} as const
+export type SocialsShareUrlTypeOptions = typeof SocialsShareUrlTypeOptions[keyof typeof SocialsShareUrlTypeOptions]
 export type SocialsRecord = {
 	created: IsoAutoDateString
 	id: string
@@ -342,18 +396,140 @@ export type SocialsRecord = {
 	updated: IsoAutoDateString
 }
 
-export enum TestimonialsTitleOptions {
-	"Mr" = "Mr",
-	"Ms" = "Ms",
-	"Mrs" = "Mrs",
+export const TaskActivitiesActivityTypeOptions = {
+	"created": "created",
+	"assigned": "assigned",
+	"unassigned": "unassigned",
+	"status_changed": "status_changed",
+	"priority_changed": "priority_changed",
+	"due_date_changed": "due_date_changed",
+	"completed": "completed",
+	"reopened": "reopened",
+} as const
+export type TaskActivitiesActivityTypeOptions = typeof TaskActivitiesActivityTypeOptions[keyof typeof TaskActivitiesActivityTypeOptions]
+export type TaskActivitiesRecord<TnewValue = unknown, ToldValue = unknown> = {
+	activityType?: TaskActivitiesActivityTypeOptions
+	actor?: RecordIdString
+	created: IsoAutoDateString
+	description?: HTMLString
+	id: string
+	newValue?: null | TnewValue
+	oldValue?: null | ToldValue
+	task?: RecordIdString
+	updated: IsoAutoDateString
 }
 
-export enum TestimonialsSourceOptions {
-	"web" = "web",
-	"email" = "email",
-	"twitter" = "twitter",
-	"facebook" = "facebook",
+export const TaskAssigneesAssignmentStatusOptions = {
+	"active": "active",
+	"removed": "removed",
+} as const
+export type TaskAssigneesAssignmentStatusOptions = typeof TaskAssigneesAssignmentStatusOptions[keyof typeof TaskAssigneesAssignmentStatusOptions]
+export type TaskAssigneesRecord = {
+	assignedBy?: RecordIdString
+	assignmentStatus?: TaskAssigneesAssignmentStatusOptions
+	created: IsoAutoDateString
+	id: string
+	task: RecordIdString
+	updated: IsoAutoDateString
+	user: RecordIdString
 }
+
+export type TaskChecklistsRecord = {
+	completedAt?: IsoDateString
+	completedBy?: RecordIdString
+	created: IsoAutoDateString
+	createdBy?: RecordIdString
+	description?: HTMLString
+	id: string
+	isCompleted?: boolean
+	position?: number
+	task: RecordIdString
+	title: string
+	updated: IsoAutoDateString
+}
+
+export type TaskCommentsRecord = {
+	attachments?: RecordIdString[]
+	created: IsoAutoDateString
+	id: string
+	message?: HTMLString
+	parentComment?: RecordIdString
+	sender: RecordIdString
+	task: RecordIdString
+	updated: IsoAutoDateString
+}
+
+export type TaskLabelsRecord = {
+	color?: string
+	created: IsoAutoDateString
+	description?: string
+	id: string
+	name: string
+	updated: IsoAutoDateString
+}
+
+export type TaskWatchersRecord = {
+	addedBy?: RecordIdString
+	created: IsoAutoDateString
+	id: string
+	task?: RecordIdString
+	updated: IsoAutoDateString
+	user?: RecordIdString
+}
+
+export const TasksTaskStatusOptions = {
+	"backlog": "backlog",
+	"todo": "todo",
+	"in_progress": "in_progress",
+	"review": "review",
+	"locked": "locked",
+	"done": "done",
+	"cancelled": "cancelled",
+} as const
+export type TasksTaskStatusOptions = typeof TasksTaskStatusOptions[keyof typeof TasksTaskStatusOptions]
+
+export const TasksPriorityOptions = {
+	"low": "low",
+	"medium": "medium",
+	"high": "high",
+	"urgent": "urgent",
+} as const
+export type TasksPriorityOptions = typeof TasksPriorityOptions[keyof typeof TasksPriorityOptions]
+export type TasksRecord = {
+	completedAt?: IsoDateString
+	created: IsoAutoDateString
+	createdBy?: RecordIdString
+	description?: HTMLString
+	dueDate?: IsoDateString
+	id: string
+	isArchived?: boolean
+	labels?: RecordIdString[]
+	parentTask?: RecordIdString
+	position?: number
+	priority?: TasksPriorityOptions
+	project?: RecordIdString
+	startDate?: IsoDateString
+	taskStatus?: TasksTaskStatusOptions
+	/** Please enter a task title */
+	title: string
+	updated: IsoAutoDateString
+	voucher?: RecordIdString
+}
+
+export const TestimonialsTitleOptions = {
+	"Mr": "Mr",
+	"Ms": "Ms",
+	"Mrs": "Mrs",
+} as const
+export type TestimonialsTitleOptions = typeof TestimonialsTitleOptions[keyof typeof TestimonialsTitleOptions]
+
+export const TestimonialsSourceOptions = {
+	"web": "web",
+	"email": "email",
+	"twitter": "twitter",
+	"facebook": "facebook",
+} as const
+export type TestimonialsSourceOptions = typeof TestimonialsSourceOptions[keyof typeof TestimonialsSourceOptions]
 export type TestimonialsRecord = {
 	attachments?: FileNameString[]
 	authorName: string
@@ -368,17 +544,21 @@ export type TestimonialsRecord = {
 	updated: IsoAutoDateString
 }
 
-export enum UsersRoleOptions {
-	"admin" = "admin",
-	"staff" = "staff",
-}
+export const UsersRoleOptions = {
+	"admin": "admin",
+	"staff": "staff",
+} as const
+export type UsersRoleOptions = typeof UsersRoleOptions[keyof typeof UsersRoleOptions]
 
-export enum UsersFeatureOptions {
-	"website" = "website",
-	"blog" = "blog",
-	"crm" = "crm",
-	"dms" = "dms",
-}
+export const UsersFeatureOptions = {
+	"website": "website",
+	"blog": "blog",
+	"crm": "crm",
+	"dms": "dms",
+	"tms": "tms",
+	"vms": "vms",
+} as const
+export type UsersFeatureOptions = typeof UsersFeatureOptions[keyof typeof UsersFeatureOptions]
 export type UsersRecord = {
 	avatar?: FileNameString
 	created: IsoAutoDateString
@@ -402,6 +582,101 @@ export type VenturesRecord = {
 	updated: IsoAutoDateString
 }
 
+export const VoucherItemsCategoryOptions = {
+	"customer_payment": "customer_payment",
+	"customer_advance": "customer_advance",
+	"project_milestone": "project_milestone",
+	"refund_received": "refund_received",
+	"other_income": "other_income",
+	"material_purchase": "material_purchase",
+	"labour": "labour",
+	"contractor": "contractor",
+	"transportation": "transportation",
+	"equipment": "equipment",
+	"utilities": "utilities",
+	"office_expense": "office_expense",
+	"travel": "travel",
+	"maintenance": "maintenance",
+	"other_expense": "other_expense",
+} as const
+export type VoucherItemsCategoryOptions = typeof VoucherItemsCategoryOptions[keyof typeof VoucherItemsCategoryOptions]
+export type VoucherItemsRecord = {
+	category: VoucherItemsCategoryOptions
+	created: IsoAutoDateString
+	description: string
+	id: string
+	/** Backend-calculated line total in minor currency units. */
+	lineTotalMinor?: number
+	/** Must be greater than zero; validated by backend. */
+	quantity: number
+	sortOrder?: number
+	unit?: string
+	/** Unit price in minor currency units (INR paise). */
+	unitPriceMinor: number
+	updated: IsoAutoDateString
+	voucher: RecordIdString
+}
+
+export const VouchersVoucherTypeOptions = {
+	"receipt": "receipt",
+	"payment": "payment",
+} as const
+export type VouchersVoucherTypeOptions = typeof VouchersVoucherTypeOptions[keyof typeof VouchersVoucherTypeOptions]
+
+export const VouchersPaymentModeOptions = {
+	"cash": "cash",
+	"upi": "upi",
+	"bank_transfer": "bank_transfer",
+	"cheque": "cheque",
+	"card": "card",
+	"other": "other",
+} as const
+export type VouchersPaymentModeOptions = typeof VouchersPaymentModeOptions[keyof typeof VouchersPaymentModeOptions]
+
+export const VouchersStatusOptions = {
+	"draft": "draft",
+	"posted": "posted",
+	"cancelled": "cancelled",
+} as const
+export type VouchersStatusOptions = typeof VouchersStatusOptions[keyof typeof VouchersStatusOptions]
+export type VouchersRecord = {
+	/** Receipt, invoice, or payment proof. */
+	attachments?: FileNameString[]
+	cancellationReason?: string
+	cancelledAt?: IsoDateString
+	/** PocketBase user account responsible for this action. */
+	cancelledBy?: RecordIdString
+	created: IsoAutoDateString
+	/** PocketBase user account responsible for this action. */
+	createdBy?: RecordIdString
+	/** ISO 4217 code; use INR for Indian Rupees. */
+	currencyCode: string
+	/** Set by backend when assigning the final voucher number. */
+	financialYear?: string
+	id: string
+	narration?: string
+	party?: RecordIdString
+	partyName: string
+	partyPhone?: string
+	paymentMode?: VouchersPaymentModeOptions
+	/** UTR, cheque number, transaction ID, etc. */
+	paymentReference?: string
+	postedAt?: IsoDateString
+	/** PocketBase user account responsible for this action. */
+	postedBy?: RecordIdString
+	project?: RecordIdString
+	/** Assigned atomically by backend when posting/numbering. */
+	sequence?: number
+	status: VouchersStatusOptions
+	/** Backend-calculated total in minor currency units (INR paise). */
+	totalAmountMinor?: number
+	updated: IsoAutoDateString
+	voucherDate: IsoDateString
+	/** Generated by trusted backend logic; leave blank on initial draft creation. */
+	voucherNo?: string
+	voucherType: VouchersVoucherTypeOptions
+}
+
 // Response types include system fields and match responses from the PocketBase API
 export type AuthoriginsResponse<Texpand = unknown> = Required<AuthoriginsRecord> & BaseSystemFields<Texpand>
 export type ExternalauthsResponse<Texpand = unknown> = Required<ExternalauthsRecord> & BaseSystemFields<Texpand>
@@ -417,13 +692,23 @@ export type DocumentsResponse<Texpand = unknown> = Required<DocumentsRecord> & B
 export type LeadActivitiesResponse<Texpand = unknown> = Required<LeadActivitiesRecord> & BaseSystemFields<Texpand>
 export type LeadsResponse<Texpand = unknown> = Required<LeadsRecord> & BaseSystemFields<Texpand>
 export type MetadataResponse<Texpand = unknown> = Required<MetadataRecord> & BaseSystemFields<Texpand>
+export type PartiesResponse<Texpand = unknown> = Required<PartiesRecord> & BaseSystemFields<Texpand>
 export type PostsResponse<Texpand = unknown> = Required<PostsRecord> & BaseSystemFields<Texpand>
 export type ProcessesResponse<Texpand = unknown> = Required<ProcessesRecord> & BaseSystemFields<Texpand>
 export type ProjectsResponse<Texpand = unknown> = Required<ProjectsRecord> & BaseSystemFields<Texpand>
 export type SocialsResponse<Texpand = unknown> = Required<SocialsRecord> & BaseSystemFields<Texpand>
+export type TaskActivitiesResponse<TnewValue = unknown, ToldValue = unknown, Texpand = unknown> = Required<TaskActivitiesRecord<TnewValue, ToldValue>> & BaseSystemFields<Texpand>
+export type TaskAssigneesResponse<Texpand = unknown> = Required<TaskAssigneesRecord> & BaseSystemFields<Texpand>
+export type TaskChecklistsResponse<Texpand = unknown> = Required<TaskChecklistsRecord> & BaseSystemFields<Texpand>
+export type TaskCommentsResponse<Texpand = unknown> = Required<TaskCommentsRecord> & BaseSystemFields<Texpand>
+export type TaskLabelsResponse<Texpand = unknown> = Required<TaskLabelsRecord> & BaseSystemFields<Texpand>
+export type TaskWatchersResponse<Texpand = unknown> = Required<TaskWatchersRecord> & BaseSystemFields<Texpand>
+export type TasksResponse<Texpand = unknown> = Required<TasksRecord> & BaseSystemFields<Texpand>
 export type TestimonialsResponse<Texpand = unknown> = Required<TestimonialsRecord> & BaseSystemFields<Texpand>
 export type UsersResponse<Texpand = unknown> = Required<UsersRecord> & AuthSystemFields<Texpand>
 export type VenturesResponse<Texpand = unknown> = Required<VenturesRecord> & BaseSystemFields<Texpand>
+export type VoucherItemsResponse<Texpand = unknown> = Required<VoucherItemsRecord> & BaseSystemFields<Texpand>
+export type VouchersResponse<Texpand = unknown> = Required<VouchersRecord> & BaseSystemFields<Texpand>
 
 // Types containing all Records and Responses, useful for creating typing helper functions
 
@@ -442,13 +727,23 @@ export type CollectionRecords = {
 	leadActivities: LeadActivitiesRecord
 	leads: LeadsRecord
 	metadata: MetadataRecord
+	parties: PartiesRecord
 	posts: PostsRecord
 	processes: ProcessesRecord
 	projects: ProjectsRecord
 	socials: SocialsRecord
+	task_activities: TaskActivitiesRecord
+	task_assignees: TaskAssigneesRecord
+	task_checklists: TaskChecklistsRecord
+	task_comments: TaskCommentsRecord
+	task_labels: TaskLabelsRecord
+	task_watchers: TaskWatchersRecord
+	tasks: TasksRecord
 	testimonials: TestimonialsRecord
 	users: UsersRecord
 	ventures: VenturesRecord
+	voucher_items: VoucherItemsRecord
+	vouchers: VouchersRecord
 }
 
 export type CollectionResponses = {
@@ -466,13 +761,23 @@ export type CollectionResponses = {
 	leadActivities: LeadActivitiesResponse
 	leads: LeadsResponse
 	metadata: MetadataResponse
+	parties: PartiesResponse
 	posts: PostsResponse
 	processes: ProcessesResponse
 	projects: ProjectsResponse
 	socials: SocialsResponse
+	task_activities: TaskActivitiesResponse
+	task_assignees: TaskAssigneesResponse
+	task_checklists: TaskChecklistsResponse
+	task_comments: TaskCommentsResponse
+	task_labels: TaskLabelsResponse
+	task_watchers: TaskWatchersResponse
+	tasks: TasksResponse
 	testimonials: TestimonialsResponse
 	users: UsersResponse
 	ventures: VenturesResponse
+	voucher_items: VoucherItemsResponse
+	vouchers: VouchersResponse
 }
 
 // Utility types for create/update operations

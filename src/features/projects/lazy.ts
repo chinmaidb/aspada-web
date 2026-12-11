@@ -1,0 +1,6 @@
+export const loadAmenitiesCarousel = () => import('./components/AmenitiesCarousel.svelte')
+export const loadGalleryLightbox = () => import('./components/GalleryLightbox.svelte')
+export const loadProjectAddress = () => import('./components/ProjectAddress.svelte')
+export const loadProjectCategory = () => import('./components/ProjectCategory.svelte')
+export const loadProjectEnquiryModal = () => import('./components/ProjectEnquiryModal.svelte')
+export const loadProjectGallery = () => import('./components/ProjectGallery.svelte')

@@ -1,8 +1,8 @@
 <script lang="ts">
-  import ActionDock from '$components/ActionDock.svelte'
-  import PostList from '$components/blog/PostList.svelte'
-  import Footer from '$components/Footer.svelte'
-  import Navbar from '$components/Navbar.svelte'
+  import { ActionDock } from '$features/shared'
+  import { PostList } from '$features/blog'
+  import { Footer } from '$features/shared'
+  import { Navbar } from '$features/shared'
   import type { PageData } from './$types'
 
   let { data }: { data: PageData } = $props()

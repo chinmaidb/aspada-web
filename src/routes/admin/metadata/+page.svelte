@@ -1,5 +1,5 @@
 <script lang="ts">
-  import StatsSettingsManager from '$components/admin/StatsSettingsManager.svelte'
+  import { StatsSettingsManager } from '$features/admin'
 </script>
 
 <svelte:head>

@@ -1,0 +1,5 @@
+export const loadAspadaChat = () => import('./components/AspadaChat.svelte')
+export const loadLeafMap = () => import('./components/LeafMap.svelte')
+export const loadMilkdownEditor = () => import('./components/MilkdownEditor.svelte')
+export const loadSocialEmbed = () => import('./components/SocialEmbed.svelte')
+export const loadStaticMap = () => import('./components/StaticMap.svelte')

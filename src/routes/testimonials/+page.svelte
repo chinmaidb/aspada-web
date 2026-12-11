@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Footer from '$components/Footer.svelte'
-  import Navbar from '$components/Navbar.svelte'
-  import TestimonialList from '$components/testimonials/TestimonialList.svelte'
+  import { Footer } from '$features/shared'
+  import { Navbar } from '$features/shared'
+  import { TestimonialList } from '$features/testimonials'
   import type { PageData } from './$types'
 
   let { data }: { data: PageData } = $props()

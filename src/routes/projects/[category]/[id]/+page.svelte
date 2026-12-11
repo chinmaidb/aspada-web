@@ -1,11 +1,10 @@
 <script lang="ts">
-  import ActionDock from '$components/ActionDock.svelte'
-  import Footer from '$components/Footer.svelte'
-  import Navbar from '$components/Navbar.svelte'
-  import ProjectEnquiryModal from '$components/ProjectEnquiryModal.svelte'
-  import SocialEmbed from '$components/SocialEmbed.svelte'
-  import AmenitiesCarousel from '$components/projects/AmenitiesCarousel.svelte'
-  import GalleryLightbox from '$components/projects/GalleryLightbox.svelte'
+  import { ActionDock, Footer, LazyLoad, Navbar, SocialEmbed } from '$features/shared'
+  import {
+    loadAmenitiesCarousel,
+    loadGalleryLightbox,
+    loadProjectEnquiryModal,
+  } from '$features/projects/lazy'
   import type { PageData } from './$types'
 
   let { data }: { data: PageData } = $props()
@@ -15,9 +14,7 @@
   const specifications = $derived(data.specifications)
   const galleryImages = $derived(data.galleryImages)
   const socials = $derived(
-    [...data.socials].sort(
-      (a, b) => new Date(b.updated).getTime() - new Date(a.updated).getTime()
-    )
+    [...data.socials].sort((a, b) => new Date(b.updated).getTime() - new Date(a.updated).getTime())
   )
   const brochureUrl = $derived(data.brochureUrl)
 
@@ -47,13 +44,7 @@
       class="absolute inset-0 bg-gradient-to-b from-slate-900/60 via-slate-900/40 to-slate-900/90 z-10"
     ></div>
     {#if project.coverVideo}
-      <video
-        autoplay
-        muted
-        loop
-        playsinline
-        class="absolute inset-0 w-full h-full object-cover"
-      >
+      <video autoplay muted loop playsinline class="absolute inset-0 w-full h-full object-cover">
         <source src={project.coverVideo} />
       </video>
     {:else}
@@ -84,7 +75,9 @@
           </span>
         </div>
 
-        <h1 class="text-3xl sm:text-5xl md:text-7xl font-bold text-white tracking-tight drop-shadow-2xl">
+        <h1
+          class="text-3xl sm:text-5xl md:text-7xl font-bold text-white tracking-tight drop-shadow-2xl"
+        >
           {project.title}
         </h1>
 
@@ -102,7 +95,9 @@
 
   <!-- Action Bar -->
   <div class="sticky top-24 z-30 bg-white/80 backdrop-blur-xl border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+    <div
+      class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap justify-between items-center gap-4"
+    >
       <div
         class="flex gap-4 sm:gap-6 text-sm font-semibold text-aspada-navy overflow-x-auto no-scrollbar whitespace-nowrap mask-linear-fade pb-1 sm:pb-0 w-full sm:w-auto"
       >
@@ -145,11 +140,15 @@
               <span class="w-8 h-1 bg-aspada-navy"></span>
               Specifications
             </h2>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-2 border-2 border-aspada-navy rounded-2xl p-4">
+            <div
+              class="grid grid-cols-2 md:grid-cols-4 gap-2 border-2 border-aspada-navy rounded-2xl p-4"
+            >
               {#each specifications.filter((item) => item.showInTiles) as item (item.id)}
                 <div class="p-4 rounded-2xl flex flex-col">
                   <div class="flex-1">
-                    <p class="text-aspada-navy font-semibold text-md leading-6 mb-4">{item.title}</p>
+                    <p class="text-aspada-navy font-semibold text-md leading-6 mb-4">
+                      {item.title}
+                    </p>
                     <span class="text-aspada-steel text-xs leading-6 mb-4">{item.summary}</span>
                   </div>
                 </div>
@@ -177,7 +176,7 @@
               <span class="w-8 h-1 bg-aspada-steel"></span>
               Premium Amenities
             </h2>
-            <AmenitiesCarousel {amenities} />
+            <LazyLoad loader={loadAmenitiesCarousel} props={{ amenities }} minHeight="280px" />
           </section>
         {/if}
 
@@ -187,7 +186,11 @@
               <span class="w-8 h-1 bg-aspada-steel"></span>
               Gallery
             </h2>
-            <GalleryLightbox images={galleryImages} projectTitle={project.title} layout="scroll" />
+            <LazyLoad
+              loader={loadGalleryLightbox}
+              props={{ images: galleryImages, projectTitle: project.title, layout: 'scroll' }}
+              minHeight="320px"
+            />
           </section>
         {/if}
       </div>
@@ -227,10 +230,14 @@
             </div>
           </div>
 
-          <ProjectEnquiryModal
-            projectTitle={project.title}
-            latitude={project.location?.lat}
-            longitude={project.location?.lon}
+          <LazyLoad
+            loader={loadProjectEnquiryModal}
+            props={{
+              projectTitle: project.title,
+              latitude: project.location?.lat,
+              longitude: project.location?.lon,
+            }}
+            minHeight="56px"
           />
         </div>
 

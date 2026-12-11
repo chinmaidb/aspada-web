@@ -1,5 +1,5 @@
 <script lang="ts">
-  import CRMManager from '$components/crm/admin/CRMManager.svelte'
+  import { CRMManager } from '$features/crm'
 </script>
 
 <svelte:head>

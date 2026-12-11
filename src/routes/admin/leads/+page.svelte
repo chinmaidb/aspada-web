@@ -1,5 +1,5 @@
 <script lang="ts">
-  import LeadsManager from '$components/admin/LeadsManager.svelte'
+  import { LeadsManager } from '$features/admin'
   import type { PageData } from './$types'
 
   let { data }: { data: PageData } = $props()

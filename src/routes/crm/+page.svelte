@@ -1,5 +1,5 @@
 <script lang="ts">
-  import TaskReminder from '$components/crm/TaskReminder.svelte'
+  import { TaskReminder } from '$features/crm'
   import type { PageData } from './$types'
 
   let { data }: { data: PageData } = $props()

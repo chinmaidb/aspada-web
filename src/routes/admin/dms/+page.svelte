@@ -1,5 +1,5 @@
 <script lang="ts">
-  import DMSDashboard from '$components/admin/DMSDashboard.svelte'
+  import { DMSDashboard } from '$features/admin'
 </script>
 
 <svelte:head>

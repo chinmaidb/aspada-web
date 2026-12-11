@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ContentManager from '$components/admin/ContentManager.svelte'
+  import { ContentManager } from '$features/admin'
 </script>
 
 <svelte:head>
