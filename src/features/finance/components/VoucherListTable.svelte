@@ -1,8 +1,11 @@
 <script lang="ts">
+  import toast from 'svelte-french-toast'
+  import { openVoucherPdf } from '../data/vouchers.service'
   import { VouchersStatusOptions, type VoucherExpanded } from '../types/finance.types'
   import { formatFinanceDate } from '../utils/financial-year'
   import { PAYMENT_MODE_META } from '../utils/voucher-constants'
   import FinancialAmount from './FinancialAmount.svelte'
+  import SendToDocAckModal from './SendToDocAckModal.svelte'
   import VoucherStatusBadge from './VoucherStatusBadge.svelte'
   import VoucherTypeBadge from './VoucherTypeBadge.svelte'
 
@@ -24,9 +27,20 @@
     oncancel,
   }: Props = $props()
 
+  let docAckTarget = $state<VoucherExpanded | null>(null)
+
   function getCreatorName(v: VoucherExpanded): string {
     const u = v.expand?.createdBy
     return u?.name || u?.email || (v.createdBy ? `User ${v.createdBy.slice(0, 6)}` : '—')
+  }
+
+  async function handleDownloadPdf(v: VoucherExpanded) {
+    try {
+      const name = v.voucherNo || `DRAFT-${v.id.slice(0, 8).toUpperCase()}`
+      await openVoucherPdf(v.id, { download: true, filename: name })
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to download PDF')
+    }
   }
 </script>
 
@@ -111,6 +125,16 @@
                 <span class="sr-only">View</span>
               </a>
 
+              <button
+                type="button"
+                title="Download PDF"
+                onclick={() => handleDownloadPdf(v)}
+                class="p-1.5 rounded-lg text-aspada-steel hover:bg-slate-100 hover:text-aspada-navy transition-colors cursor-pointer"
+              >
+                <span class="i-lucide-download text-base block" aria-hidden="true"></span>
+                <span class="sr-only">Download PDF</span>
+              </button>
+
               {#if v.status === VouchersStatusOptions.draft}
                 <a
                   href="/admin/finance/vouchers/{v.id}/edit"
@@ -132,6 +156,16 @@
                   </button>
                 {/if}
               {:else if v.status === VouchersStatusOptions.posted}
+                <button
+                  type="button"
+                  title="Send PDF to Doc-Ack"
+                  onclick={() => (docAckTarget = v)}
+                  class="p-1.5 rounded-lg text-aspada-navy hover:bg-aspada-silver/40 transition-colors cursor-pointer"
+                >
+                  <span class="i-lucide-send text-base block" aria-hidden="true"></span>
+                  <span class="sr-only">Send to Doc-Ack</span>
+                </button>
+
                 {#if canCancel && oncancel}
                   <button
                     type="button"
@@ -200,8 +234,22 @@
           >
             Edit
           </a>
+        {:else if v.status === VouchersStatusOptions.posted}
+          <button
+            type="button"
+            onclick={() => (docAckTarget = v)}
+            class="px-3 py-1.5 rounded-lg bg-aspada-navy text-xs font-semibold text-white cursor-pointer"
+          >
+            Send to Doc-Ack
+          </button>
         {/if}
       </div>
     </div>
   {/each}
 </div>
+
+<SendToDocAckModal
+  open={Boolean(docAckTarget)}
+  voucher={docAckTarget}
+  onclose={() => (docAckTarget = null)}
+/>

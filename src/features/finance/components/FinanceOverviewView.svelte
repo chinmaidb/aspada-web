@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
   import type { ProjectsResponse } from '$types/pocketbase-types'
+  import { onMount } from 'svelte'
   import { getFinanceOverviewStats, listFinanceProjects } from '../data/vouchers.service'
   import type { FinanceOverviewStats } from '../types/finance.types'
   import DateRangeFilter from './DateRangeFilter.svelte'
@@ -17,20 +17,37 @@
   let dateFrom = $state('')
   let dateTo = $state('')
   let selectedProject = $state('')
+  let overviewRequestId = $state(0) // Used to track the latest request for race condition handling
 
   async function loadOverview() {
+    const requestId = ++overviewRequestId
+
     loading = true
     error = ''
+
     try {
-      stats = await getFinanceOverviewStats({
+      const result = await getFinanceOverviewStats({
         dateFrom: dateFrom || undefined,
         dateTo: dateTo || undefined,
         project: selectedProject || undefined,
       })
+
+      // Ignore responses from outdated requests.
+      if (requestId !== overviewRequestId) return
+
+      stats = result
     } catch (err) {
+      // Ignore requests automatically cancelled by PocketBase.
+      if ((err as { isAbort?: boolean })?.isAbort) return
+
+      // Ignore errors belonging to outdated requests.
+      if (requestId !== overviewRequestId) return
+
       error = err instanceof Error ? err.message : 'Failed to load finance overview'
     } finally {
-      loading = false
+      if (requestId === overviewRequestId) {
+        loading = false
+      }
     }
   }
 

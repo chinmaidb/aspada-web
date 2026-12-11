@@ -15,8 +15,12 @@ const logHandle: Handle = async ({ event, resolve }) => {
 const authHandle: Handle = async ({ event, resolve }) => {
   const { pathname } = event.url
 
-  // Only apply to admin and crm routes
-  if (!pathname.startsWith('/admin') && !pathname.startsWith('/crm')) {
+  // Only apply to admin, crm, and vms api routes
+  if (
+    !pathname.startsWith('/admin') &&
+    !pathname.startsWith('/crm') &&
+    !pathname.startsWith('/api/vms')
+  ) {
     return resolve(event)
   }
 
@@ -65,6 +69,7 @@ const authHandle: Handle = async ({ event, resolve }) => {
     { path: '/admin/dms', feature: UsersFeatureOptions.dms },
     { path: '/admin/tasks', feature: UsersFeatureOptions.tms },
     { path: '/admin/finance', feature: UsersFeatureOptions.vms },
+    { path: '/api/vms', feature: UsersFeatureOptions.vms },
     { path: '/crm', feature: UsersFeatureOptions.crm },
   ]
 

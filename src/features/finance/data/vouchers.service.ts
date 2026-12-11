@@ -142,11 +142,14 @@ export async function getFinanceOverviewStats(
         filter,
         sort: '-voucherDate,-created',
         expand: VOUCHER_EXPAND,
+        requestKey: null,
       }),
+
       client.collection(Collections.Vouchers).getList<VoucherExpanded>(1, 500, {
         filter,
         sort: '-voucherDate,-created',
         fields: 'id,voucherType,status,totalAmountMinor',
+        requestKey: null,
       }),
     ])
 
@@ -485,5 +488,48 @@ export async function listFinanceProjects(
     return res.items
   } catch (err) {
     throw classifyFinanceError(err, 'Failed to load projects')
+  }
+}
+
+export async function openVoucherPdf(
+  voucherId: string,
+  options: { download?: boolean; filename?: string } = {},
+  client: TypedPocketBase = pb
+): Promise<void> {
+  const query = options.download ? '?download=1' : ''
+  const url = client.buildURL(`/api/vms/vouchers/${encodeURIComponent(voucherId)}/pdf${query}`)
+  const headers: Record<string, string> = {}
+  if (client.authStore.token) {
+    headers.Authorization = client.authStore.token
+  }
+
+  const res = await fetch(url, { headers })
+  if (!res.ok) {
+    let message = 'Failed to generate voucher PDF'
+    try {
+      const data = (await res.json()) as { message?: string }
+      if (data?.message) message = data.message
+    } catch {
+      // Non-JSON error
+    }
+    throw new FinanceServiceError(message, res.status === 403 ? 'FORBIDDEN' : 'UNKNOWN', {
+      status: res.status,
+    })
+  }
+
+  const blob = await res.blob()
+  const objectUrl = URL.createObjectURL(blob)
+
+  if (options.download) {
+    const a = document.createElement('a')
+    a.href = objectUrl
+    a.download = `${options.filename || `voucher-${voucherId}`}.pdf`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 10_000)
+  } else {
+    window.open(objectUrl, '_blank', 'noopener,noreferrer')
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000)
   }
 }

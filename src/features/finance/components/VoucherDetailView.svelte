@@ -2,7 +2,12 @@
   import { onMount } from 'svelte'
   import toast from 'svelte-french-toast'
   import pb from '$lib/pb'
-  import { cancelVoucher, getVoucherById, postVoucher } from '../data/vouchers.service'
+  import {
+    cancelVoucher,
+    getVoucherById,
+    openVoucherPdf,
+    postVoucher,
+  } from '../data/vouchers.service'
   import {
     VouchersStatusOptions,
     VouchersVoucherTypeOptions,
@@ -14,6 +19,7 @@
   import ConfirmActionDialog from './ConfirmActionDialog.svelte'
   import FinancialAmount from './FinancialAmount.svelte'
   import LoadingSkeleton from './LoadingSkeleton.svelte'
+  import SendToDocAckModal from './SendToDocAckModal.svelte'
   import VoucherFollowUpPanel from './VoucherFollowUpPanel.svelte'
   import VoucherStatusBadge from './VoucherStatusBadge.svelte'
   import VoucherTypeBadge from './VoucherTypeBadge.svelte'
@@ -40,8 +46,24 @@
 
   let showPostDialog = $state(false)
   let showCancelDialog = $state(false)
+  let showDocAckModal = $state(false)
   let actionBusy = $state(false)
+  let pdfBusy = $state(false)
   let actionError = $state('')
+
+  async function handlePdf(download: boolean) {
+    if (!bundle || pdfBusy) return
+    pdfBusy = true
+    try {
+      const name =
+        bundle.voucher.voucherNo || `DRAFT-${bundle.voucher.id.slice(0, 8).toUpperCase()}`
+      await openVoucherPdf(bundle.voucher.id, { download, filename: name })
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to generate PDF')
+    } finally {
+      pdfBusy = false
+    }
+  }
 
   async function loadDetail() {
     loading = true
@@ -125,6 +147,26 @@
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
+          disabled={pdfBusy}
+          onclick={() => handlePdf(false)}
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-aspada-navy hover:bg-slate-50 disabled:opacity-60 cursor-pointer"
+        >
+          <span class="i-lucide-file-text text-sm" aria-hidden="true"></span>
+          View PDF
+        </button>
+
+        <button
+          type="button"
+          disabled={pdfBusy}
+          onclick={() => handlePdf(true)}
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-aspada-navy hover:bg-slate-50 disabled:opacity-60 cursor-pointer"
+        >
+          <span class="i-lucide-download text-sm" aria-hidden="true"></span>
+          Download PDF
+        </button>
+
+        <button
+          type="button"
           onclick={() => window.print()}
           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-aspada-navy hover:bg-slate-50 cursor-pointer"
         >
@@ -153,18 +195,29 @@
               Post Voucher
             </button>
           {/if}
-        {:else if isPosted && canCancel}
+        {:else if isPosted}
           <button
             type="button"
-            onclick={() => {
-              actionError = ''
-              showCancelDialog = true
-            }}
-            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 cursor-pointer"
+            onclick={() => (showDocAckModal = true)}
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-aspada-navy text-white text-xs font-bold hover:bg-aspada-steel cursor-pointer"
           >
-            <span class="i-lucide-ban text-sm" aria-hidden="true"></span>
-            Cancel Voucher
+            <span class="i-lucide-send text-sm" aria-hidden="true"></span>
+            Send to Doc-Ack
           </button>
+
+          {#if canCancel}
+            <button
+              type="button"
+              onclick={() => {
+                actionError = ''
+                showCancelDialog = true
+              }}
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 cursor-pointer"
+            >
+              <span class="i-lucide-ban text-sm" aria-hidden="true"></span>
+              Cancel Voucher
+            </button>
+          {/if}
         {/if}
       </div>
     </div>
@@ -395,5 +448,12 @@
     errorMessage={actionError}
     onconfirm={handleCancel}
     oncancel={() => (showCancelDialog = false)}
+  />
+
+  <SendToDocAckModal
+    open={showDocAckModal}
+    voucher={v}
+    {currentUserId}
+    onclose={() => (showDocAckModal = false)}
   />
 {/if}
